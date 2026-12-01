@@ -307,7 +307,6 @@
       color: var(--ink);
     }
 
-    /* Arena kruszenia kopii */
     .joust-hud {
       display: flex;
       flex-wrap: wrap;
@@ -327,9 +326,13 @@
 
     .joust-meters {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 10px;
       margin-bottom: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .joust-meters { grid-template-columns: 1fr; }
     }
 
     .meter-box {
@@ -344,10 +347,11 @@
     .meter-bg { height: 9px; background: rgba(29, 20, 14, 0.16); border-radius: 3px; overflow: hidden; }
     .meter-fill-speed { height: 100%; width: 0%; background: linear-gradient(90deg, #b88428, #2c6b47); transition: width 0.08s linear; }
     .meter-fill-fatigue { height: 100%; width: 0%; background: linear-gradient(90deg, #c8963e, #882323); transition: width 0.08s linear; }
+    .meter-fill-dist { height: 100%; width: 0%; background: linear-gradient(90deg, #3b6ea5, #dfb04a); transition: width 0.08s linear; }
 
     #joust-canvas {
       width: 100%;
-      height: 420px;
+      height: 430px;
       border: 2px solid var(--wood-dark);
       border-radius: 5px;
       background: #1b1510;
@@ -366,7 +370,7 @@
     }
 
     .joust-hint {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--ink-muted);
       font-style: italic;
     }
@@ -408,7 +412,7 @@
 
     <div class="title-block">
       <h1>KRONIKI TURNIEJOWE KRÓLESTWA</h1>
-      <p>Obóz i Szranki • Kruszenie kopii FPP (Krok 2)</p>
+      <p>Obóz i Szranki • Kruszenie kopii FPP (Krok 2 — wydłużony czas celowania)</p>
     </div>
 
     <div class="ledger-stats">
@@ -420,7 +424,6 @@
   </header>
 
   <main class="manuscript-grid">
-    <!-- LEWA STRONA: KARTA RYCERZA -->
     <aside class="page-panel">
       <svg class="foliage-corner corner-tl" viewBox="0 0 44 44"><use href="#foliage-ornament"/></svg>
       <svg class="foliage-corner corner-tr" viewBox="0 0 44 44"><use href="#foliage-ornament"/></svg>
@@ -476,7 +479,6 @@
       <button class="btn-medieval" style="width:100%;" onclick="resetSave()">Nowy sezon</button>
     </aside>
 
-    <!-- PRAWA STRONA: ZAKŁADKI -->
     <section class="page-panel">
       <svg class="foliage-corner corner-tl" viewBox="0 0 44 44"><use href="#foliage-ornament"/></svg>
       <svg class="foliage-corner corner-tr" viewBox="0 0 44 44"><use href="#foliage-ornament"/></svg>
@@ -491,7 +493,6 @@
         <button class="tab-btn" data-tab="chirurgeon">Cyrulik</button>
       </nav>
 
-      <!-- ZAKŁADKA SZRANKI (3-FAZOWA SZARŻA FPP) -->
       <div id="tab-joust" class="tab-content active">
         <div class="joust-hud">
           <span>Rywal: <strong id="joust-rival-name">Giermek Konrad</strong></span>
@@ -502,20 +503,24 @@
 
         <div class="joust-meters">
           <div class="meter-box">
-            <div class="meter-top"><span>Prędkość i impet wierzchowca</span><span id="speed-pct">0%</span></div>
+            <div class="meter-top"><span>Prędkość konia</span><span id="speed-pct">0%</span></div>
             <div class="meter-bg"><div class="meter-fill-speed" id="meter-speed"></div></div>
           </div>
           <div class="meter-box">
-            <div class="meter-top"><span>Zmęczenie konia / szarpnięcia</span><span id="fatigue-pct">0%</span></div>
+            <div class="meter-top"><span>Zmęczenie konia</span><span id="fatigue-pct">0%</span></div>
             <div class="meter-bg"><div class="meter-fill-fatigue" id="meter-fatigue"></div></div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-top"><span>Dystans do zderzenia</span><span id="dist-pct">0%</span></div>
+            <div class="meter-bg"><div class="meter-fill-dist" id="meter-dist"></div></div>
           </div>
         </div>
 
-        <canvas id="joust-canvas" width="720" height="420"></canvas>
+        <canvas id="joust-canvas" width="720" height="430"></canvas>
 
         <div class="joust-controls">
           <span class="joust-hint" id="joust-hint-text">
-            Kliknij „Rozpocznij pojedynek” (wpisowe 20 zł), następnie SPACYJĄ/LPM rozpędź konia, a w widoku FPP wyceluj i uderz!
+            Kliknij „Rozpocznij pojedynek” (20 zł). Najpierw rozpędź konia (SPACJA / LPM), potem w widoku FPP wyceluj i kliknij/Spacja!
           </span>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn-medieval btn-gold" id="btn-start-joust" onclick="beginJoustMatch()">Rozpocznij pojedynek (20 zł)</button>
@@ -524,7 +529,6 @@
         </div>
       </div>
 
-      <!-- ZAKŁADKA OBÓZ I HERB -->
       <div id="tab-camp" class="tab-content">
         <div class="panel-heading"><span>Namiot Dowódcy i Heraldyka</span></div>
         <div class="creator-grid">
@@ -588,19 +592,16 @@
         </div>
       </div>
 
-      <!-- ZAKŁADKA KUŹNIA -->
       <div id="tab-smithy" class="tab-content">
         <div class="panel-heading"><span>Kuźnia Mistrza Kaspra</span></div>
         <div class="items-grid" id="smithy-grid"></div>
       </div>
 
-      <!-- ZAKŁADKA STAJNIA -->
       <div id="tab-stables" class="tab-content">
         <div class="panel-heading"><span>Stajnia Turniejowa</span></div>
         <div class="items-grid" id="stables-grid"></div>
       </div>
 
-      <!-- ZAKŁADKA CYRULIK -->
       <div id="tab-chirurgeon" class="tab-content">
         <div class="panel-heading"><span>Namiot Cyrulika</span></div>
         <div class="items-grid">
@@ -614,13 +615,12 @@
         </div>
       </div>
 
-      <!-- KRONIKA -->
       <div class="chronicle-log" id="chronicle-log"></div>
     </section>
   </main>
 
   <script>
-    const STORAGE_KEY = "knight_tournament_step2_v1";
+    const STORAGE_KEY = "knight_tournament_step2_v2";
 
     const CATALOG = {
       lances: [
@@ -630,8 +630,8 @@
       ],
       helms: [
         { id: "helm_kettle", name: "Szyszak otwarty", price: 0, weight: 3, visibility: 0.96, armor: 2, desc: "Szeroka wizura FPP, słabsza osłona głowy." },
-        { id: "helm_bascinet", name: "Przyłbica z nosalem", price: 95, weight: 4, visibility: 0.82, armor: 5, desc: "Dobry kompromis między polem widzenia a ochroną." },
-        { id: "helm_great", name: "Garnczkowy hełm turniejowy", price: 175, weight: 6, visibility: 0.64, armor: 9, desc: "Pancerna osłona głowy, ale wąska szczelina wizjera." }
+        { id: "helm_bascinet", name: "Przyłbica z nosalem", price: 95, weight: 4, visibility: 0.84, armor: 5, desc: "Dobry kompromis między polem widzenia a ochroną." },
+        { id: "helm_great", name: "Garnczkowy hełm turniejowy", price: 175, weight: 6, visibility: 0.70, armor: 9, desc: "Pancerna osłona głowy, węższa szczelina wizjera." }
       ],
       armors: [
         { id: "armor_gambeson", name: "Przeszywanica", price: 0, weight: 7, armor: 3, desc: "Lekkie okrycie pod zbroję." },
@@ -716,7 +716,7 @@
       const totalWeight = (lance?.weight || 0) + (helm?.weight || 0) + (armor?.weight || 0);
       const effStr = Math.max(1, state.stats.str - (state.woundWeeks > 0 ? 2 : 0));
       const impetus = Math.round(effStr * 4 + (horse?.speedBonus || 0) + (lance?.bonusImpetus || 0) - totalWeight * 0.25);
-      const wobble = Math.max(5, Math.min(36, Math.round(35 - (state.stats.rid * 2.1 + state.stats.agi * 1.1) + totalWeight * 0.35)));
+      const wobble = Math.max(4, Math.min(34, Math.round(32 - (state.stats.rid * 2.0 + state.stats.agi * 1.1) + totalWeight * 0.3)));
 
       return {
         totalWeight,
@@ -934,22 +934,17 @@
     const canvas = document.getElementById("joust-canvas");
     const ctx = canvas.getContext("2d");
 
-    // Fazy: 'idle' | 'gallop' | 'fpp_aim' | 'outcome' | 'match_summary'
     const joust = {
       phase: "idle",
       pass: 0,
       maxPasses: 3,
-      speedPct: 0,      // 0..100
-      fatiguePct: 0,    // 0..100
+      speedPct: 0,
+      fatiguePct: 0,
       phaseTimer: 0,
-      fppProgress: 0,   // 0..1 (zbliżanie się rywala)
+      fppProgress: 0,   // 0..1 (wydłużone do ~7 sekund)
       aimX: 360,
       aimY: 225,
       struck: false,
-      hitResult: null,
-      playerPts: 0,
-      rivalPts: 0,
-      outcomeType: "",  // 'unhorse_rival' | 'lance_break' | 'glance' | 'hit_taken' | 'unhorsed_player'
       outcomeText: "",
       particles: [],
       shake: 0,
@@ -966,8 +961,7 @@
       const gain = (11 + Math.random() * 4) * ridBonus;
       joust.speedPct = Math.min(100, joust.speedPct + gain);
 
-      // Zbyt częste klikanie (<220 ms) podnosi zmęczenie konia
-      const fatigueGain = dt < 220 ? 11 : 4.5;
+      const fatigueGain = dt < 220 ? 10 : 4;
       joust.fatiguePct = Math.min(100, joust.fatiguePct + fatigueGain);
     }
 
@@ -984,23 +978,23 @@
 
     function startGallopPhase() {
       joust.phase = "gallop";
-      joust.speedPct = 18;
+      joust.speedPct = 20;
       joust.fatiguePct = 5;
-      joust.phaseTimer = 240; // ~4 sekundy na rozpędzenie konia przed opuszczeniem kopii
+      joust.phaseTimer = 260; // ~4.3 s na rozpędzenie konia
+      joust.fppProgress = 0;
       joust.struck = false;
-      joust.hitResult = null;
       document.getElementById("joust-pass-label").textContent = `${joust.pass} / ${joust.maxPasses}`;
       document.getElementById("joust-score-label").textContent = `Ty ${joust.playerPts} : ${joust.rivalPts} Rywal`;
       document.getElementById("joust-phase-label").textContent = "1. Rozpędzanie konia";
-      document.getElementById("joust-hint-text").textContent = "Klinkij LPM lub naciśnij SPACJĘ w rytmie galopu, aby zbudować impet przed opuszczeniem kopii!";
+      document.getElementById("joust-hint-text").textContent = "Kliknij LPM lub naciśnij SPACJĘ, aby rozpędzić konia przed opuszczeniem kopii!";
     }
 
     function startFppAimPhase() {
       joust.phase = "fpp_aim";
       joust.fppProgress = 0;
       joust.struck = false;
-      document.getElementById("joust-phase-label").textContent = "2. Celowanie FPP";
-      document.getElementById("joust-hint-text").textContent = "Prowadzisz kopię zza przyłbicy! Wyceluj w Hełm, Tarczę lub Korpus i kliknij/Spacja tuż przed zderzeniem!";
+      document.getElementById("joust-phase-label").textContent = "2. Celowanie FPP (najazd)";
+      document.getElementById("joust-hint-text").textContent = "Rywal nadjeżdża spokojniejszym tempem — wyceluj myszą w Hełm, Tarczę lub Korpus i kliknij / naciśnij SPACJĘ!";
     }
 
     function spawnParticles(x, y, count, color) {
@@ -1011,11 +1005,30 @@
           x, y,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd - 2,
-          life: 32 + Math.random() * 18,
+          life: 36 + Math.random() * 18,
           color,
           size: 3 + Math.random() * 4
         });
       }
+    }
+
+    function getTargetBounds() {
+      // Aktualna pozycja sylwetki rywala w widoku FPP
+      const scale = 0.35 + joust.fppProgress * 1.05;
+      const cx = 360;
+      const cy = 230;
+      return {
+        cx,
+        cy,
+        scale,
+        helmYMin: cy - 68 * scale,
+        helmYMax: cy - 32 * scale,
+        shieldYMin: cy - 32 * scale,
+        shieldYMax: cy + 32 * scale,
+        horseYMin: cy + 32 * scale,
+        horseYMax: cy + 95 * scale,
+        halfW: 52 * scale
+      };
     }
 
     function resolveStrike() {
@@ -1024,81 +1037,74 @@
 
       const d = getDerivedStats();
       const rival = getCurrentRival();
-      const wobble = d.wobble + joust.fatiguePct * 0.14;
-      const aimX = joust.aimX + Math.sin(performance.now() * 0.025) * wobble * 0.7;
-      const aimY = joust.aimY + Math.cos(performance.now() * 0.031) * wobble;
+      const wobble = d.wobble + joust.fatiguePct * 0.12;
+      const aimX = joust.aimX + Math.sin(performance.now() * 0.022) * wobble * 0.65;
+      const aimY = joust.aimY + Math.cos(performance.now() * 0.028) * wobble;
 
-      // Strefy celu na sylwetce nadjeżdżającego rywala (centrum ok. x=360, y=225)
+      const b = getTargetBounds();
       let zone = "miss";
-      if (aimY >= 145 && aimY < 185 && Math.abs(aimX - 360) <= 45) zone = "helm";
-      else if (aimY >= 185 && aimY <= 255 && Math.abs(aimX - 360) <= 68) zone = "shield";
-      else if (aimY > 255 && aimY <= 325 && Math.abs(aimX - 360) <= 75) zone = "horse";
+      if (Math.abs(aimX - b.cx) <= b.halfW + 18) {
+        if (aimY >= b.helmYMin && aimY < b.helmYMax) zone = "helm";
+        else if (aimY >= b.shieldYMin && aimY <= b.shieldYMax) zone = "shield";
+        else if (aimY > b.horseYMin && aimY <= b.horseYMax) zone = "horse";
+      }
 
-      // Zużycie wytrzymałości kopii i zbroi
       const lanceId = state.equipped.lance;
       const armorId = state.equipped.armor;
       state.durability[lanceId] = Math.max(10, (state.durability[lanceId] ?? 100) - 8);
       state.durability[armorId] = Math.max(15, (state.durability[armorId] ?? 100) - 5);
 
-      const speedFactor = 0.65 + (joust.speedPct / 100) * 0.65;
-      const timingBonus = (joust.fppProgress >= 0.68) ? 1.2 : 0.75;
-      const playerPower = d.impetus * speedFactor * timingBonus;
+      const speedFactor = 0.7 + (joust.speedPct / 100) * 0.6;
+      const distQuality = (joust.fppProgress >= 0.45 && joust.fppProgress <= 1.0) ? 1.15 : 0.8;
+      const playerPower = d.impetus * speedFactor * distQuality;
 
-      // Test kontrataku rywala
-      const rivalAttackPower = rival.str * 6 + Math.random() * 24;
+      const rivalAttackPower = rival.str * 5.5 + Math.random() * 20;
       const playerDefense = d.armorTotal * 2.2 + state.stats.rid * 4;
 
       if (zone === "horse") {
         state.honor = Math.max(0, state.honor - 12);
-        joust.outcomeType = "glance";
         joust.outcomeText = "FAUL! Kopia uderzyła wierzchowca rywala — utrata honoru (-12) i brak punktów.";
         addLog("Sędziowie napominają za trafienie w konia rywala (-12 Honoru).");
       } else if (zone === "miss") {
-        joust.outcomeType = "glance";
-        joust.outcomeText = "Grot minął cel w szrankach — brak trafienia w tej szarży.";
-        addLog("Kopia minęła cel podczas szarży.");
-      } else if (zone === "helm" && playerPower >= rival.defense * 1.15) {
+        joust.outcomeText = `PUDŁO! Grot minął cel (dystans ${Math.round(joust.fppProgress * 100)}%) — brak trafienia.`;
+        addLog("Kopia minęła cel podczas najazdu.");
+      } else if (zone === "helm" && playerPower >= rival.defense * 1.1) {
         joust.playerPts += 3;
         state.fame += 6;
-        joust.outcomeType = "unhorse_rival";
-        joust.outcomeText = `POTĘŻNY CIOS W HEŁM! ${rival.name} wylatuje z siodła (+3 pkt, +6 Sławy).`;
-        spawnParticles(360, 175, 28, "#dfb04a");
+        joust.outcomeText = `POTĘŻNY CIOS W HEŁM! ${rival.name} traci równowagę (+3 pkt, +6 Sławy).`;
+        spawnParticles(aimX, aimY, 28, "#dfb04a");
         joust.shake = 14;
-        addLog(`Wysadzasz z siodła rywala (${rival.name}) celnym ciosem w hełm!`);
-      } else if (zone === "shield" && playerPower >= rival.defense) {
+        addLog(`Celny cios w hełm rywala (${rival.name}) — +3 pkt i +6 Sławy!`);
+      } else if (zone === "shield" && playerPower >= rival.defense * 0.9) {
         joust.playerPts += 2;
-        joust.outcomeType = "lance_break";
-        joust.outcomeText = `KRUCHA DRZAZGA NA TARCZY! Trafiasz w środek tarczy rywala (+2 pkt).`;
-        spawnParticles(360, 220, 22, "#e2d1ae");
+        joust.outcomeText = `UDERZENIE W TARCZĘ! Kopia dobrze trafia w tarczę rywala (+2 pkt).`;
+        spawnParticles(aimX, aimY, 22, "#e2d1ae");
         joust.shake = 9;
-        addLog(`Celne uderzenie w tarczę rywala (+2 pkt).`);
-      } else if (rivalAttackPower > playerDefense + 16 && Math.random() < 0.45) {
+        addLog(`Trafienie w tarczę rywala (+2 pkt).`);
+      } else if (rivalAttackPower > playerDefense + 18 && Math.random() < 0.4) {
         joust.rivalPts += 2;
-        joust.outcomeType = "unhorsed_player";
         joust.outcomeText = `CIĘŻKI UPADEK! Rywal trafia Cię z impetem i zrzuca z siodła (+2 pkt rywala).`;
         joust.shake = 16;
-        if (state.woundWeeks === 0 && Math.random() < (0.6 - state.stats.end * 0.05)) {
+        if (state.woundWeeks === 0 && Math.random() < (0.55 - state.stats.end * 0.05)) {
           state.woundWeeks = 2;
-          addLog("Upadek w szrankach kończy się stłuczeniem żeber (-2 STR na 2 tyg.).");
+          addLog("Upadek w szrankach kończy się urazem żeber (-2 STR na 2 tyg.).");
         } else {
           addLog("Zostajesz zrzucony z siodła przez rywala!");
         }
-      } else if (rivalAttackPower > playerDefense) {
+      } else if (rivalAttackPower > playerDefense + 6) {
         joust.rivalPts += 1;
-        joust.outcomeType = "hit_taken";
         joust.outcomeText = `WIZURA DRŻY OD UDERZENIA! Rywal punktuje (+1 pkt rywala), lecz utrzymujesz siodło.`;
         joust.shake = 10;
         addLog(`Rywal zadaje cios w szarży (+1 pkt rywala).`);
       } else {
         joust.playerPts += 1;
-        joust.outcomeType = "lance_break";
         joust.outcomeText = `ZWARCIE W SZRANKACH! Zyskujesz przewagę punktową (+1 pkt).`;
-        spawnParticles(360, 220, 14, "#dfb04a");
+        spawnParticles(aimX, aimY, 14, "#dfb04a");
         addLog(`Zyskujesz przewagę w zwarciu (+1 pkt).`);
       }
 
       joust.phase = "outcome";
-      joust.phaseTimer = 150; // ~2.5 sekundy sceny rozstrzygnięcia
+      joust.phaseTimer = 210; // ~3.5 sekundy na spokojne odczytanie wyniku
       document.getElementById("joust-score-label").textContent = `Ty ${joust.playerPts} : ${joust.rivalPts} Rywal`;
       document.getElementById("joust-phase-label").textContent = "3. Rozstrzygnięcie";
       renderAll();
@@ -1114,7 +1120,7 @@
           state.gold += rival.reward;
           state.fame += rival.fame;
           state.honor = Math.min(100, state.honor + 5);
-          addLog(`ZWYCIĘSTWO W POJEDYNKU (${joust.playerPts}:${joust.rivalPts})! Zdobywasz ${rival.reward} zł i +${rival.fame} Sławy.`);
+          addLog(`ZWYCIĘSTWO (${joust.playerPts}:${joust.rivalPts})! Zdobywasz ${rival.reward} zł i +${rival.fame} Sławy.`);
         } else {
           state.honor = Math.max(0, state.honor - 8);
           addLog(`Przegrywasz pojedynek (${joust.playerPts}:${joust.rivalPts}) z: ${rival.name}.`);
@@ -1125,6 +1131,7 @@
           if (state.woundWeeks > 0) state.woundWeeks -= 1;
         }
         joust.phase = "idle";
+        joust.fppProgress = 0;
         document.getElementById("joust-phase-label").textContent = "Pojedynek zakończony";
         document.getElementById("joust-hint-text").textContent = "Wynik zapisano w obozie. Możesz naprawić sprzęt, odwiedzić cyrulika lub ruszyć na kolejny tydzień.";
         renderAll();
@@ -1155,19 +1162,17 @@
     });
 
     function drawHelmVisor(visibility) {
-      // Ciemna ramka hełmu zależna od wybranego nakrycia głowy
-      const marginX = Math.round((1 - visibility) * 260) + 28;
-      const marginY = Math.round((1 - visibility) * 150) + 24;
+      const marginX = Math.round((1 - visibility) * 230) + 22;
+      const marginY = Math.round((1 - visibility) * 130) + 18;
 
-      ctx.fillStyle = "rgba(18, 12, 8, 0.92)";
+      ctx.fillStyle = "rgba(18, 12, 8, 0.88)";
       ctx.fillRect(0, 0, canvas.width, marginY);
       ctx.fillRect(0, canvas.height - marginY, canvas.width, marginY);
       ctx.fillRect(0, 0, marginX, canvas.height);
       ctx.fillRect(canvas.width - marginX, 0, marginX, canvas.height);
 
-      // Pionowy pręt nosala / kraty wizjera
       ctx.fillStyle = "#2b1e16";
-      ctx.fillRect(canvas.width / 2 - 5, marginY - 4, 10, canvas.height - marginY * 2 + 8);
+      ctx.fillRect(canvas.width / 2 - 4, marginY - 4, 8, canvas.height - marginY * 2 + 8);
     }
 
     function drawScene() {
@@ -1177,30 +1182,28 @@
         joust.shake *= 0.84;
       }
 
-      // Niebo i ziemia szranków
-      const gradSky = ctx.createLinearGradient(0, 0, 0, 210);
+      const gradSky = ctx.createLinearGradient(0, 0, 0, 215);
       gradSky.addColorStop(0, "#3b4d6b");
       gradSky.addColorStop(1, "#c8b28c");
       ctx.fillStyle = gradSky;
-      ctx.fillRect(0, 0, canvas.width, 210);
+      ctx.fillRect(0, 0, canvas.width, 215);
 
       ctx.fillStyle = "#5c6e3b";
-      ctx.fillRect(0, 210, canvas.width, 210);
+      ctx.fillRect(0, 215, canvas.width, 215);
 
-      // Barierka szranków (perspektywa)
       ctx.strokeStyle = "#3d2817";
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(0, 245);
-      ctx.lineTo(canvas.width, 245);
+      ctx.moveTo(0, 250);
+      ctx.lineTo(canvas.width, 250);
       ctx.stroke();
 
       if (joust.phase === "idle") {
-        ctx.fillStyle = "rgba(29, 20, 14, 0.72)";
-        ctx.fillRect(80, 130, canvas.width - 160, 150);
+        ctx.fillStyle = "rgba(29, 20, 14, 0.75)";
+        ctx.fillRect(80, 130, canvas.width - 160, 155);
         ctx.strokeStyle = "#dfb04a";
         ctx.lineWidth = 2;
-        ctx.strokeRect(80, 130, canvas.width - 160, 150);
+        ctx.strokeRect(80, 130, canvas.width - 160, 155);
 
         ctx.fillStyle = "#efe3c8";
         ctx.font = "bold 22px Cinzel, serif";
@@ -1209,60 +1212,63 @@
         ctx.font = "italic 17px Crimson Pro, serif";
         ctx.fillText("Rozpędź wierzchowca, wyceluj zza przyłbicy i zapisz chwałę w kronikach.", canvas.width / 2, 225);
       } else if (joust.phase === "gallop") {
-        const bob = Math.sin(performance.now() * 0.022) * (4 + joust.speedPct * 0.07);
-        // Końska grzywa i szyja z perspektywy siodła
+        const bob = Math.sin(performance.now() * 0.02) * (4 + joust.speedPct * 0.06);
         ctx.fillStyle = "#4a2e19";
         ctx.beginPath();
-        ctx.ellipse(canvas.width / 2, 360 + bob, 130, 85, 0, 0, Math.PI * 2);
+        ctx.ellipse(canvas.width / 2, 365 + bob, 130, 80, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        const secsLeft = Math.max(0.1, (joust.phaseTimer / 60)).toFixed(1);
         ctx.fillStyle = "#efe3c8";
         ctx.font = "bold 18px Cinzel, serif";
         ctx.textAlign = "center";
-        ctx.fillText("ROZPĘDZASZ KONIA — SPACKA / LPM!", canvas.width / 2, 52);
+        ctx.fillText(`ROZPĘDZASZ KONIA (${secsLeft}s do opuszczenia kopii) — SPACJA / LPM!`, canvas.width / 2, 50);
       } else if (joust.phase === "fpp_aim") {
-        const scale = 0.25 + joust.fppProgress * 1.15;
-        const bobY = Math.sin(performance.now() * 0.02) * 6;
-        const cx = 360;
-        const cy = 225 + bobY;
+        const b = getTargetBounds();
+        const bobY = Math.sin(performance.now() * 0.018) * 5;
+        const cy = b.cy + bobY;
 
-        // Sylwetka nadjeżdżającego rywala
+        // Czytelne ramki stref celu na rywalu podczas testowania
         ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(scale, scale);
+        ctx.translate(b.cx, cy);
+        ctx.scale(b.scale, b.scale);
 
-        // Koń rywala
         ctx.fillStyle = "#4b301c";
         ctx.fillRect(-48, 35, 96, 75);
-        // Tułów i zbroja rywala
+
         ctx.fillStyle = "#5c6878";
         ctx.fillRect(-34, -35, 68, 72);
-        // Hełm rywala
-        ctx.fillStyle = "#8a96a6";
+
+        ctx.fillStyle = "#9aa7b8";
         ctx.beginPath();
-        ctx.arc(0, -52, 24, 0, Math.PI * 2);
+        ctx.arc(0, -50, 22, 0, Math.PI * 2);
         ctx.fill();
-        // Tarcza rywala z jego barwami
+
         ctx.fillStyle = state.heraldry.field;
         ctx.beginPath();
-        ctx.arc(-18, 0, 26, 0, Math.PI * 2);
+        ctx.arc(-16, 0, 26, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "#dfb04a";
         ctx.lineWidth = 3;
         ctx.stroke();
 
+        // Lekkie obrysy stref (Hełm / Tarcza / Koń)
+        ctx.strokeStyle = "rgba(223, 176, 74, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-42, -68, 84, 36);
+        ctx.strokeRect(-44, -32, 88, 64);
+
         ctx.restore();
 
-        // Kopia gracza i celownik z drganiami
         const d = getDerivedStats();
-        const wobble = d.wobble + joust.fatiguePct * 0.14;
-        const tipX = joust.aimX + Math.sin(performance.now() * 0.025) * wobble * 0.7;
-        const tipY = joust.aimY + Math.cos(performance.now() * 0.031) * wobble;
+        const wobble = d.wobble + joust.fatiguePct * 0.12;
+        const tipX = joust.aimX + Math.sin(performance.now() * 0.022) * wobble * 0.65;
+        const tipY = joust.aimY + Math.cos(performance.now() * 0.028) * wobble;
 
         ctx.strokeStyle = "#d8a43b";
         ctx.lineWidth = 7;
         ctx.beginPath();
-        ctx.moveTo(80, 395);
+        ctx.moveTo(80, 405);
         ctx.lineTo(tipX, tipY);
         ctx.stroke();
 
@@ -1273,12 +1279,17 @@
         ctx.stroke();
 
         drawHelmVisor(d.visibility);
+
+        ctx.fillStyle = "#efe3c8";
+        ctx.font = "bold 15px Cinzel, serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`NAJAZD RYWALA: ${Math.round(joust.fppProgress * 100)}% — KLIKNIJ LUB SPACJA ABY UDERZYĆ`, canvas.width / 2, 42);
       } else if (joust.phase === "outcome") {
-        ctx.fillStyle = "rgba(24, 16, 11, 0.84)";
-        ctx.fillRect(55, 115, canvas.width - 110, 185);
+        ctx.fillStyle = "rgba(24, 16, 11, 0.86)";
+        ctx.fillRect(50, 115, canvas.width - 100, 190);
         ctx.strokeStyle = "#dfb04a";
         ctx.lineWidth = 2;
-        ctx.strokeRect(55, 115, canvas.width - 110, 185);
+        ctx.strokeRect(50, 115, canvas.width - 100, 190);
 
         ctx.fillStyle = "#dfb04a";
         ctx.font = "bold 20px Cinzel, serif";
@@ -1290,7 +1301,6 @@
         ctx.fillText(joust.outcomeText, canvas.width / 2, 200);
       }
 
-      // Cząsteczki iskier i drzazg
       for (let i = joust.particles.length - 1; i >= 0; i--) {
         const p = joust.particles[i];
         p.x += p.vx;
@@ -1308,23 +1318,28 @@
     function updateMetersUI() {
       const s = Math.round(joust.speedPct);
       const f = Math.round(joust.fatiguePct);
+      const dist = Math.round(joust.fppProgress * 100);
       document.getElementById("speed-pct").textContent = `${s}%`;
       document.getElementById("fatigue-pct").textContent = `${f}%`;
+      document.getElementById("dist-pct").textContent = `${dist}%`;
       document.getElementById("meter-speed").style.width = `${s}%`;
       document.getElementById("meter-fatigue").style.width = `${f}%`;
+      document.getElementById("meter-dist").style.width = `${dist}%`;
     }
 
     function loop() {
       if (joust.phase === "gallop") {
-        joust.speedPct = Math.max(10, joust.speedPct - 0.22);
+        joust.speedPct = Math.max(10, joust.speedPct - 0.18);
         joust.phaseTimer -= 1;
         updateMetersUI();
         if (joust.phaseTimer <= 0) {
           startFppAimPhase();
         }
       } else if (joust.phase === "fpp_aim") {
-        const pace = 0.0055 + (joust.speedPct / 100) * 0.0045;
-        joust.fppProgress += pace;
+        // Wydłużony najazd (~6.5 - 8.5 sekundy przy 60 FPS)
+        const pace = 0.0019 + (joust.speedPct / 100) * 0.0007;
+        joust.fppProgress = Math.min(1, joust.fppProgress + pace);
+        updateMetersUI();
         if (joust.fppProgress >= 1 && !joust.struck) {
           resolveStrike();
         }
