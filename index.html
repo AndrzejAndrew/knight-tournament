@@ -412,7 +412,7 @@
 
     <div class="title-block">
       <h1>KRONIKI TURNIEJOWE KRÓLESTWA</h1>
-      <p>Obóz i Szranki • Kruszenie kopii FPP (Krok 2 — wydłużony czas celowania)</p>
+      <p>Obóz i Szranki • Kruszenie kopii FPP (Krok 2 — wyważony pęd i celowanie)</p>
     </div>
 
     <div class="ledger-stats">
@@ -620,7 +620,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "knight_tournament_step2_v2";
+    const STORAGE_KEY = "knight_tournament_step2_v3";
 
     const CATALOG = {
       lances: [
@@ -941,14 +941,16 @@
       speedPct: 0,
       fatiguePct: 0,
       phaseTimer: 0,
-      fppProgress: 0,   // 0..1 (wydłużone do ~7 sekund)
+      fppProgress: 0,
       aimX: 360,
       aimY: 225,
       struck: false,
       outcomeText: "",
       particles: [],
       shake: 0,
-      lastSpurTime: 0
+      lastSpurTime: 0,
+      playerPts: 0,
+      rivalPts: 0
     };
 
     function spurHorse() {
@@ -957,11 +959,12 @@
       const dt = now - joust.lastSpurTime;
       joust.lastSpurTime = now;
 
-      const ridBonus = 1 + state.stats.rid * 0.06;
-      const gain = (11 + Math.random() * 4) * ridBonus;
+      const ridBonus = 1 + state.stats.rid * 0.05;
+      const gain = (9.5 + Math.random() * 3.5) * ridBonus;
       joust.speedPct = Math.min(100, joust.speedPct + gain);
 
-      const fatigueGain = dt < 220 ? 10 : 4;
+      // Łagodniejszy przyrost zmęczenia, żeby koń nie męczył się zbyt gwałtownie
+      const fatigueGain = dt < 200 ? 6.5 : 2.5;
       joust.fatiguePct = Math.min(100, joust.fatiguePct + fatigueGain);
     }
 
@@ -978,9 +981,9 @@
 
     function startGallopPhase() {
       joust.phase = "gallop";
-      joust.speedPct = 20;
+      joust.speedPct = 22;
       joust.fatiguePct = 5;
-      joust.phaseTimer = 260; // ~4.3 s na rozpędzenie konia
+      joust.phaseTimer = 260;
       joust.fppProgress = 0;
       joust.struck = false;
       document.getElementById("joust-pass-label").textContent = `${joust.pass} / ${joust.maxPasses}`;
@@ -993,8 +996,8 @@
       joust.phase = "fpp_aim";
       joust.fppProgress = 0;
       joust.struck = false;
-      document.getElementById("joust-phase-label").textContent = "2. Celowanie FPP (najazd)";
-      document.getElementById("joust-hint-text").textContent = "Rywal nadjeżdża spokojniejszym tempem — wyceluj myszą w Hełm, Tarczę lub Korpus i kliknij / naciśnij SPACJĘ!";
+      document.getElementById("joust-phase-label").textContent = "2. Celowanie FPP";
+      document.getElementById("joust-hint-text").textContent = "Wyceluj myszą w Hełm, Tarczę lub Korpus i kliknij / naciśnij SPACJĘ w odpowiednim momencie!";
     }
 
     function spawnParticles(x, y, count, color) {
@@ -1013,8 +1016,7 @@
     }
 
     function getTargetBounds() {
-      // Aktualna pozycja sylwetki rywala w widoku FPP
-      const scale = 0.45 + joust.fppProgress * 1.55;
+      const scale = 0.35 + joust.fppProgress * 1.05;
       const cx = 360;
       const cy = 230;
       return {
@@ -1037,9 +1039,9 @@
 
       const d = getDerivedStats();
       const rival = getCurrentRival();
-      const wobble = d.wobble + joust.fatiguePct * 0.12;
-      const aimX = joust.aimX + Math.sin(performance.now() * 0.022) * wobble * 0.65;
-      const aimY = joust.aimY + Math.cos(performance.now() * 0.028) * wobble;
+      const wobble = d.wobble + joust.fatiguePct * 0.09;
+      const aimX = joust.aimX + Math.sin(performance.now() * 0.022) * wobble * 0.6;
+      const aimY = joust.aimY + Math.cos(performance.now() * 0.028) * wobble * 0.85;
 
       const b = getTargetBounds();
       let zone = "miss";
@@ -1054,8 +1056,8 @@
       state.durability[lanceId] = Math.max(10, (state.durability[lanceId] ?? 100) - 8);
       state.durability[armorId] = Math.max(15, (state.durability[armorId] ?? 100) - 5);
 
-      const speedFactor = 0.7 + (joust.speedPct / 100) * 0.6;
-      const distQuality = (joust.fppProgress >= 0.45 && joust.fppProgress <= 1.0) ? 1.15 : 0.8;
+      const speedFactor = 0.75 + (joust.speedPct / 100) * 0.55;
+      const distQuality = (joust.fppProgress >= 0.45 && joust.fppProgress <= 1.0) ? 1.15 : 0.85;
       const playerPower = d.impetus * speedFactor * distQuality;
 
       const rivalAttackPower = rival.str * 5.5 + Math.random() * 20;
@@ -1104,7 +1106,7 @@
       }
 
       joust.phase = "outcome";
-      joust.phaseTimer = 210; // ~3.5 sekundy na spokojne odczytanie wyniku
+      joust.phaseTimer = 210;
       document.getElementById("joust-score-label").textContent = `Ty ${joust.playerPts} : ${joust.rivalPts} Rywal`;
       document.getElementById("joust-phase-label").textContent = "3. Rozstrzygnięcie";
       renderAll();
@@ -1228,7 +1230,6 @@
         const bobY = Math.sin(performance.now() * 0.018) * 5;
         const cy = b.cy + bobY;
 
-        // Czytelne ramki stref celu na rywalu podczas testowania
         ctx.save();
         ctx.translate(b.cx, cy);
         ctx.scale(b.scale, b.scale);
@@ -1252,7 +1253,6 @@
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        // Lekkie obrysy stref (Hełm / Tarcza / Koń)
         ctx.strokeStyle = "rgba(223, 176, 74, 0.55)";
         ctx.lineWidth = 1.5;
         ctx.strokeRect(-42, -68, 84, 36);
@@ -1261,9 +1261,9 @@
         ctx.restore();
 
         const d = getDerivedStats();
-        const wobble = d.wobble + joust.fatiguePct * 0.12;
-        const tipX = joust.aimX + Math.sin(performance.now() * 0.022) * wobble * 0.65;
-        const tipY = joust.aimY + Math.cos(performance.now() * 0.028) * wobble;
+        const wobble = d.wobble + joust.fatiguePct * 0.09;
+        const tipX = joust.aimX + Math.sin(performance.now() * 0.022) * wobble * 0.6;
+        const tipY = joust.aimY + Math.cos(performance.now() * 0.028) * wobble * 0.85;
 
         ctx.strokeStyle = "#d8a43b";
         ctx.lineWidth = 7;
@@ -1327,32 +1327,35 @@
       document.getElementById("meter-dist").style.width = `${dist}%`;
     }
 
-function loop() {
-  if (joust.phase === "gallop") {
-    joust.speedPct = Math.max(10, joust.speedPct - 0.18);
-    joust.phaseTimer -= 1;
-    updateMetersUI();
-    if (joust.phaseTimer <= 0) {
-      startFppAimPhase();
-    }
-  } else if (joust.phase === "fpp_aim") {
-    // Mnożnik > 1 wydłuża celowanie (np. 1.5 = o 50% więcej czasu, 2.0 = 2x dłużej)
-    const aimDurationMultiplier = 3.0;
-    const basePace = 0.0019 + (joust.speedPct / 100) * 0.0007;
-    const pace = basePace / aimDurationMultiplier;
+    function loop() {
+      if (joust.phase === "gallop") {
+        joust.speedPct = Math.max(10, joust.speedPct - 0.18);
+        joust.phaseTimer -= 1;
+        updateMetersUI();
+        if (joust.phaseTimer <= 0) {
+          startFppAimPhase();
+        }
+      } else if (joust.phase === "fpp_aim") {
+        // Mnożnik > 1 wydłuża celowanie; łagodny wpływ prędkości konia na czas trwania najazdu
+        const aimDurationMultiplier = 1.5;
+        const basePace = 0.0018 + (joust.speedPct / 100) * 0.00025;
+        const pace = basePace / aimDurationMultiplier;
 
-    joust.fppProgress = Math.min(1, joust.fppProgress + pace);
-    updateMetersUI();
-    if (joust.fppProgress >= 1 && !joust.struck) {
-      resolveStrike();
+        joust.fppProgress = Math.min(1, joust.fppProgress + pace);
+        updateMetersUI();
+        if (joust.fppProgress >= 1 && !joust.struck) {
+          resolveStrike();
+        }
+      } else if (joust.phase === "outcome") {
+        joust.phaseTimer -= 1;
+        if (joust.phaseTimer <= 0) {
+          finishPassOrMatch();
+        }
+      }
+
+      drawScene();
+      requestAnimationFrame(loop);
     }
-  } else if (joust.phase === "outcome") {
-    joust.phaseTimer -= 1;
-    if (joust.phaseTimer <= 0) {
-      finishPassOrMatch();
-    }
-  }
-}
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
