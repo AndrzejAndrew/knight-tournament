@@ -1014,7 +1014,7 @@
 
     function getTargetBounds() {
       // Aktualna pozycja sylwetki rywala w widoku FPP
-      const scale = 0.35 + joust.fppProgress * 1.05;
+      const scale = 0.45 + joust.fppProgress * 1.55;
       const cx = 360;
       const cy = 230;
       return {
@@ -1327,32 +1327,32 @@
       document.getElementById("meter-dist").style.width = `${dist}%`;
     }
 
-    function loop() {
-      if (joust.phase === "gallop") {
-        joust.speedPct = Math.max(10, joust.speedPct - 0.18);
-        joust.phaseTimer -= 1;
-        updateMetersUI();
-        if (joust.phaseTimer <= 0) {
-          startFppAimPhase();
-        }
-      } else if (joust.phase === "fpp_aim") {
-        // Wydłużony najazd (~6.5 - 8.5 sekundy przy 60 FPS)
-        const pace = 0.0019 + (joust.speedPct / 100) * 0.0007;
-        joust.fppProgress = Math.min(1, joust.fppProgress + pace);
-        updateMetersUI();
-        if (joust.fppProgress >= 1 && !joust.struck) {
-          resolveStrike();
-        }
-      } else if (joust.phase === "outcome") {
-        joust.phaseTimer -= 1;
-        if (joust.phaseTimer <= 0) {
-          finishPassOrMatch();
-        }
-      }
-
-      drawScene();
-      requestAnimationFrame(loop);
+function loop() {
+  if (joust.phase === "gallop") {
+    joust.speedPct = Math.max(10, joust.speedPct - 0.18);
+    joust.phaseTimer -= 1;
+    updateMetersUI();
+    if (joust.phaseTimer <= 0) {
+      startFppAimPhase();
     }
+  } else if (joust.phase === "fpp_aim") {
+    // Mnożnik > 1 wydłuża celowanie (np. 1.5 = o 50% więcej czasu, 2.0 = 2x dłużej)
+    const aimDurationMultiplier = 3.0;
+    const basePace = 0.0019 + (joust.speedPct / 100) * 0.0007;
+    const pace = basePace / aimDurationMultiplier;
+
+    joust.fppProgress = Math.min(1, joust.fppProgress + pace);
+    updateMetersUI();
+    if (joust.fppProgress >= 1 && !joust.struck) {
+      resolveStrike();
+    }
+  } else if (joust.phase === "outcome") {
+    joust.phaseTimer -= 1;
+    if (joust.phaseTimer <= 0) {
+      finishPassOrMatch();
+    }
+  }
+}
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
