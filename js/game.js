@@ -1,5 +1,5 @@
 // Główny kontroler gry, obozu, cyklu 16 tygodni oraz mostka Andrew Hub
-window.KTGame = (function () {
+(function () {
   let state = loadState();
   let paused = false;
   let scoreSubmitted = false;
@@ -9,7 +9,16 @@ window.KTGame = (function () {
     try {
       const raw = localStorage.getItem(window.KTData.STORAGE_KEY);
       if (!raw) return window.KTData.createDefaultState();
-      return { ...window.KTData.createDefaultState(), ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      const def = window.KTData.createDefaultState();
+      return {
+        ...def,
+        ...parsed,
+        heraldry: { ...def.heraldry, ...(parsed.heraldry || {}) },
+        stats: { ...def.stats, ...(parsed.stats || {}) },
+        equipped: { ...def.equipped, ...(parsed.equipped || {}) },
+        durability: { ...def.durability, ...(parsed.durability || {}) }
+      };
     } catch (_) {
       return window.KTData.createDefaultState();
     }
@@ -32,7 +41,6 @@ window.KTGame = (function () {
     renderLogs();
   }
 
-  // Przejście do kolejnego tygodnia lub wielki finał po 16. tygodniu
   function advanceWeek() {
     if (state.woundWeeks > 0) state.woundWeeks = Math.max(0, state.woundWeeks - 1);
 
@@ -56,7 +64,6 @@ window.KTGame = (function () {
     addLog(`KONIEC SEZONU (Tydzień 16)! Tytuł: ${rank} • Wynik kroniki: ${finalScore} pkt.`);
     renderAll();
 
-    // Wypełnienie modala podsumowania sezonu
     document.getElementById("season-end-rank").textContent = `${state.knightName} — ${rank}`;
     document.getElementById("season-end-desc").textContent =
       `Po 16 tygodniach zmagań zamykasz księgę turniejową z wynikiem ${finalScore.toLocaleString("pl-PL")} pkt!`;
@@ -71,7 +78,6 @@ window.KTGame = (function () {
     `;
     document.getElementById("season-modal").classList.add("show");
 
-    // Wysyłka wyniku do Andrew Hub (analogicznie do Highway Pursuit 3D)
     if (!scoreSubmitted && finalScore > 0 && window.parent && typeof window.parent.saveGameScore === "function") {
       scoreSubmitted = true;
       try {
@@ -169,8 +175,8 @@ window.KTGame = (function () {
     scoreSubmitted = false;
     document.getElementById("season-modal").classList.remove("show");
     document.getElementById("pause-overlay").classList.add("hidden");
+    document.getElementById("btn-pause").textContent = "⏸ Pauza (P)";
 
-    // Zachowujemy imię i herb gracza między sezonami dla wygody!
     const prevIdentity = {
       knightName: state.knightName,
       motto: state.motto,
@@ -186,6 +192,7 @@ window.KTGame = (function () {
     syncCreatorInputs();
     saveState();
     renderAll();
+    window.KTJoust.render();
   }
 
   function togglePause() {
@@ -354,7 +361,6 @@ window.KTGame = (function () {
     });
   }
 
-  // Główna pętla czasu rzeczywistego z zabezpieczeniem deltaTime (max 50 ms)
   function loop(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
     lastTs = now;
@@ -367,47 +373,8 @@ window.KTGame = (function () {
     requestAnimationFrame(loop);
   }
 
-  // MOSTEK INTEGRACYJNY Z EKOSYSTEMEM ANDREW HUB (kompatybilny z Highway Pursuit 3D)
-  window.__hubBridge = {
-    read: function () {
-      const curScore = window.KTData.calculateSeasonScore(state);
-      return {
-        finished: state.seasonFinished,
-        active: !state.seasonFinished && (state.week > 1 || state.wins > 0 || state.losses > 0),
-        summary: `${state.knightName} • Tydz. ${state.week}/${state.maxWeeks} • Sława: ${state.fame} (${curScore} pkt)`,
-        payload: {
-          state,
-          joust: window.KTJoust.getSnapshot()
-        }
-      };
-    },
-    restore: function (_, data) {
-      if (!data || !data.state) return false;
-      state = { ...window.KTData.createDefaultState(), ...data.state };
-      window.KTJoust.restoreSnapshot(data.joust);
-      syncCreatorInputs();
-      saveState();
-      renderAll();
-
-      if (!state.seasonFinished && window.KTJoust.getPhase() !== "idle") {
-        paused = true;
-        document.getElementById("btn-pause").textContent = "▶ Wznów (P)";
-        document.getElementById("pause-overlay").classList.remove("hidden");
-      }
-      window.KTJoust.render();
-      return true;
-    }
-  };
-
-  // Start aplikacji
-  window.KTJoust.init(document.getElementById("joust-canvas"));
-  bindTabsAndKeys();
-  syncCreatorInputs();
-  renderAll();
-  window.KTJoust.render();
-  requestAnimationFrame(loop);
-
-  return {
+  // 1. NAJPIERW wystawiamy obiekt globalny window.KTGame (zanim KTJoust z niego skorzysta!)
+  window.KTGame = {
     getState: () => state,
     isPaused: () => paused,
     addLog,
@@ -425,4 +392,45 @@ window.KTGame = (function () {
     togglePause,
     toggleRules
   };
+
+  // 2. Mostek Andrew Hub
+  window.__hubBridge = {
+    read: function () {
+      const curScore = window.KTData.calculateSeasonScore(state);
+      return {
+        finished: state.seasonFinished,
+        active: !state.seasonFinished && (state.week > 1 || state.wins > 0 || state.losses > 0),
+        summary: `${state.knightName} • Tydz. ${state.week}/${state.maxWeeks} • Sława: ${state.fame} (${curScore} pkt)`,
+        payload: {
+          state,
+          joust: window.KTJoust.getSnapshot()
+        }
+      };
+    },
+    restore: function (_, data) {
+      if (!data || !data.state) return false;
+      const def = window.KTData.createDefaultState();
+      state = { ...def, ...data.state };
+      window.KTJoust.restoreSnapshot(data.joust);
+      syncCreatorInputs();
+      saveState();
+      renderAll();
+
+      if (!state.seasonFinished && window.KTJoust.getPhase() !== "idle") {
+        paused = true;
+        document.getElementById("btn-pause").textContent = "▶ Wznów (P)";
+        document.getElementById("pause-overlay").classList.remove("hidden");
+      }
+      window.KTJoust.render();
+      return true;
+    }
+  };
+
+  // 3. DOPIERO TERAZ inicjalizujemy Canvas, UI i pętlę gry
+  window.KTJoust.init(document.getElementById("joust-canvas"));
+  bindTabsAndKeys();
+  syncCreatorInputs();
+  renderAll();
+  window.KTJoust.render();
+  requestAnimationFrame(loop);
 })();
