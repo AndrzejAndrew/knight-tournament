@@ -3,393 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kroniki Turnieju — Kruszenie Kopii FPP (Krok 2)</title>
+  <title>Kroniki Turniejowe Królestwa // Andrew Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --parchment-light: #efe3c8;
-      --parchment: #e2d1ae;
-      --parchment-dark: #cbb489;
-      --wood-dark: #1d140e;
-      --wood-mid: #2f2016;
-      --wood-border: #5a3e28;
-      --ink: #231912;
-      --ink-muted: #5c4836;
-      --gold: #b88428;
-      --gold-bright: #dfb04a;
-      --crimson: #882323;
-      --emerald: #2c6b47;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Crimson Pro', Georgia, serif;
-      color: var(--ink);
-      min-height: 100vh;
-      padding: 18px 14px 36px;
-      background:
-        radial-gradient(circle at 20% 10%, rgba(184, 132, 40, 0.14), transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(136, 35, 35, 0.12), transparent 50%),
-        repeating-linear-gradient(
-          90deg,
-          #18110c 0px,
-          #1e150f 28px,
-          #160f0a 56px
-        );
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    h1, h2, h3, .font-display {
-      font-family: 'Cinzel', Georgia, serif;
-      letter-spacing: 0.5px;
-    }
-
-    .foliage-corner {
-      position: absolute;
-      width: 44px;
-      height: 44px;
-      pointer-events: none;
-      opacity: 0.78;
-    }
-    .corner-tl { top: 4px; left: 4px; }
-    .corner-tr { top: 4px; right: 4px; transform: scaleX(-1); }
-    .corner-bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
-    .corner-br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
-
-    .chronicle-header {
-      position: relative;
-      width: 100%;
-      max-width: 1100px;
-      background: linear-gradient(180deg, var(--parchment-light), var(--parchment));
-      border: 3px solid var(--wood-border);
-      box-shadow:
-        inset 0 0 0 2px var(--gold),
-        0 10px 28px rgba(0, 0, 0, 0.55);
-      border-radius: 6px;
-      padding: 15px 22px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .title-block h1 {
-      font-size: 1.4rem;
-      color: var(--wood-dark);
-      font-weight: 800;
-    }
-
-    .title-block p {
-      font-style: italic;
-      color: var(--ink-muted);
-      font-size: 0.96rem;
-    }
-
-    .ledger-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-    }
-
-    .ledger-badge {
-      background: linear-gradient(180deg, #2b1e16, #1b120d);
-      color: var(--parchment-light);
-      border: 1px solid var(--gold);
-      border-radius: 4px;
-      padding: 5px 11px;
-      font-size: 0.92rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .ledger-badge strong {
-      font-family: 'Cinzel', serif;
-      color: var(--gold-bright);
-      font-size: 0.98rem;
-    }
-
-    .manuscript-grid {
-      width: 100%;
-      max-width: 1100px;
-      display: grid;
-      grid-template-columns: 325px 1fr;
-      gap: 18px;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .manuscript-grid { grid-template-columns: 1fr; }
-    }
-
-    .page-panel {
-      position: relative;
-      background: linear-gradient(165deg, var(--parchment-light) 0%, var(--parchment) 65%, var(--parchment-dark) 100%);
-      border: 3px solid var(--wood-border);
-      box-shadow:
-        inset 0 0 0 2px rgba(184, 132, 40, 0.55),
-        inset 0 0 36px rgba(110, 78, 42, 0.22),
-        0 10px 24px rgba(0, 0, 0, 0.5);
-      border-radius: 6px;
-      padding: 18px;
-    }
-
-    .panel-heading {
-      font-size: 1.06rem;
-      color: var(--wood-dark);
-      padding-bottom: 7px;
-      margin-bottom: 12px;
-      border-bottom: 2px solid rgba(90, 62, 40, 0.35);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .knight-banner {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      background: rgba(255, 249, 232, 0.55);
-      border: 1px solid rgba(90, 62, 40, 0.35);
-      border-radius: 5px;
-      padding: 10px;
-      margin-bottom: 12px;
-    }
-
-    .shield-wrap {
-      width: 62px;
-      height: 74px;
-      flex-shrink: 0;
-      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.35));
-    }
-
-    .knight-meta h2 { font-size: 1.06rem; color: var(--wood-dark); line-height: 1.2; }
-    .knight-title { font-style: italic; color: var(--crimson); font-size: 0.92rem; font-weight: 600; }
-    .knight-motto { font-size: 0.85rem; color: var(--ink-muted); margin-top: 2px; }
-
-    .stat-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
-    .stat-item { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; align-items: center; }
-    .stat-name { font-weight: 700; font-size: 0.93rem; }
-    .stat-num { font-family: 'Cinzel', serif; font-weight: 700; color: var(--wood-dark); font-size: 0.92rem; }
-    .bar-track {
-      grid-column: 1 / -1;
-      height: 6px;
-      background: rgba(43, 30, 22, 0.16);
-      border: 1px solid rgba(90, 62, 40, 0.4);
-      border-radius: 3px;
-      overflow: hidden;
-    }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--crimson), var(--gold)); transition: width 0.25s ease; }
-
-    .derived-box {
-      background: rgba(43, 30, 22, 0.07);
-      border-top: 1px dashed rgba(90, 62, 40, 0.45);
-      border-bottom: 1px dashed rgba(90, 62, 40, 0.45);
-      padding: 8px 0;
-      margin-bottom: 12px;
-      font-size: 0.9rem;
-    }
-    .derived-row { display: flex; justify-content: space-between; padding: 2px 0; }
-
-    .wound-alert {
-      background: rgba(136, 35, 35, 0.14);
-      border: 1px solid var(--crimson);
-      color: var(--crimson);
-      font-weight: 600;
-      padding: 7px 9px;
-      border-radius: 4px;
-      font-size: 0.88rem;
-      margin-bottom: 10px;
-    }
-
-    .tabs-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-      border-bottom: 2px solid var(--wood-border);
-      padding-bottom: 9px;
-    }
-
-    .tab-btn {
-      font-family: 'Cinzel', serif;
-      font-size: 0.83rem;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: 4px 4px 0 0;
-      border: 1px solid var(--wood-border);
-      background: rgba(43, 30, 22, 0.1);
-      color: var(--wood-dark);
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(180deg, var(--wood-mid), var(--wood-dark));
-      color: var(--gold-bright);
-      border-color: var(--wood-dark);
-    }
-
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-
-    .items-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 11px;
-    }
-
-    .item-card {
-      background: rgba(255, 250, 236, 0.65);
-      border: 1px solid rgba(90, 62, 40, 0.45);
-      border-radius: 5px;
-      padding: 11px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 9px;
-    }
-
-    .item-card.equipped {
-      border-color: var(--gold);
-      box-shadow: inset 0 0 0 1px rgba(184, 132, 40, 0.5);
-      background: rgba(255, 247, 220, 0.88);
-    }
-
-    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .item-title { font-family: 'Cinzel', serif; font-weight: 700; font-size: 0.94rem; color: var(--wood-dark); }
-    .item-slot { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--ink-muted); font-weight: 700; }
-    .item-desc { font-size: 0.88rem; color: var(--ink); line-height: 1.32; }
-    .item-specs { font-size: 0.83rem; color: var(--ink-muted); background: rgba(43, 30, 22, 0.06); padding: 5px 7px; border-radius: 3px; }
-    .durability-bar { height: 5px; background: rgba(0,0,0,0.14); border-radius: 2px; margin-top: 4px; overflow: hidden; }
-    .durability-fill { height: 100%; background: var(--emerald); }
-
-    .btn-medieval {
-      font-family: 'Cinzel', serif;
-      font-weight: 700;
-      font-size: 0.8rem;
-      padding: 7px 11px;
-      border-radius: 4px;
-      border: 1px solid var(--wood-dark);
-      background: linear-gradient(180deg, #3b281c, #22160f);
-      color: var(--parchment-light);
-      cursor: pointer;
-    }
-
-    .btn-medieval:hover:not(:disabled) { filter: brightness(1.14); }
-    .btn-medieval:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-gold { background: linear-gradient(180deg, #d8a43b, #a8741c); color: #191009; border-color: #6b470c; }
-    .btn-crimson { background: linear-gradient(180deg, #a62c2c, #721919); color: #fff3e0; border-color: #460c0c; }
-
-    .creator-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .field-group { display: flex; flex-direction: column; gap: 4px; }
-    .field-group label { font-size: 0.84rem; font-weight: 700; color: var(--wood-dark); }
-    .field-group input, .field-group select {
-      font-family: 'Crimson Pro', serif;
-      font-size: 0.93rem;
-      padding: 6px 8px;
-      border-radius: 4px;
-      border: 1px solid var(--wood-border);
-      background: rgba(255, 252, 243, 0.9);
-      color: var(--ink);
-    }
-
-    .joust-hud {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: rgba(29, 20, 14, 0.9);
-      color: var(--parchment-light);
-      border: 1px solid var(--gold);
-      border-radius: 5px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
-    }
-
-    .joust-hud strong { color: var(--gold-bright); font-family: 'Cinzel', serif; }
-
-    .joust-meters {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    @media (max-width: 720px) {
-      .joust-meters { grid-template-columns: 1fr; }
-    }
-
-    .meter-box {
-      background: rgba(255, 249, 232, 0.65);
-      border: 1px solid rgba(90, 62, 40, 0.45);
-      border-radius: 4px;
-      padding: 6px 10px;
-      font-size: 0.86rem;
-    }
-
-    .meter-top { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px; }
-    .meter-bg { height: 9px; background: rgba(29, 20, 14, 0.16); border-radius: 3px; overflow: hidden; }
-    .meter-fill-speed { height: 100%; width: 0%; background: linear-gradient(90deg, #b88428, #2c6b47); transition: width 0.08s linear; }
-    .meter-fill-fatigue { height: 100%; width: 0%; background: linear-gradient(90deg, #c8963e, #882323); transition: width 0.08s linear; }
-    .meter-fill-dist { height: 100%; width: 0%; background: linear-gradient(90deg, #3b6ea5, #dfb04a); transition: width 0.08s linear; }
-
-    #joust-canvas {
-      width: 100%;
-      height: 430px;
-      border: 2px solid var(--wood-dark);
-      border-radius: 5px;
-      background: #1b1510;
-      display: block;
-      cursor: crosshair;
-      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.6);
-    }
-
-    .joust-controls {
-      margin-top: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .joust-hint {
-      font-size: 0.9rem;
-      color: var(--ink-muted);
-      font-style: italic;
-    }
-
-    .chronicle-log {
-      margin-top: 14px;
-      background: rgba(255, 249, 232, 0.55);
-      border: 1px solid rgba(90, 62, 40, 0.4);
-      border-radius: 5px;
-      padding: 9px 12px;
-      max-height: 135px;
-      overflow-y: auto;
-      font-size: 0.89rem;
-    }
-
-    .log-entry { padding: 2px 0; border-bottom: 1px dotted rgba(90, 62, 40, 0.25); }
-    .log-entry:last-child { border-bottom: none; }
-    .log-time { font-weight: 700; color: var(--crimson); margin-right: 6px; }
-  </style>
+  <link rel="stylesheet" href="./css/manuscript.css" />
 </head>
 <body>
 
@@ -412,7 +30,7 @@
 
     <div class="title-block">
       <h1>KRONIKI TURNIEJOWE KRÓLESTWA</h1>
-      <p>Obóz i Szranki • Kruszenie kopii FPP (Krok 2 — wyważony pęd i celowanie)</p>
+      <p>Kariera Rycerska • Rekord Kronik: <strong id="hdr-best-score">0</strong> pkt</p>
     </div>
 
     <div class="ledger-stats">
@@ -420,6 +38,8 @@
       <div class="ledger-badge">Złoto: <strong id="hdr-gold">220</strong></div>
       <div class="ledger-badge">Sława: <strong id="hdr-fame">15</strong></div>
       <div class="ledger-badge">Honor: <strong id="hdr-honor">100</strong></div>
+      <button class="btn-medieval" id="btn-pause" onclick="KTGame.togglePause()">⏸ Pauza (P)</button>
+      <button class="btn-medieval" onclick="KTGame.toggleRules(true)">❓ Zasady</button>
     </div>
   </header>
 
@@ -432,7 +52,7 @@
 
       <div class="panel-heading">
         <span>Karta Rycerza</span>
-        <span id="rank-badge" style="font-size:0.82rem; color:var(--crimson);">Błędny Kopijnik</span>
+        <span id="rank-badge" class="rank-label">Błędny Kopijnik</span>
       </div>
 
       <div class="knight-banner">
@@ -445,6 +65,7 @@
       </div>
 
       <div id="wound-box" class="wound-alert" style="display:none;"></div>
+      <div id="gear-warn-box" class="gear-alert" style="display:none;"></div>
 
       <div class="stat-list">
         <div class="stat-item">
@@ -472,11 +93,16 @@
       <div class="derived-box">
         <div class="derived-row"><span>Waga ekwipunku:</span><strong id="der-weight">14 kg</strong></div>
         <div class="derived-row"><span>Impet bazowy:</span><strong id="der-impetus">36</strong></div>
+        <div class="derived-row"><span>Pancerz łączny:</span><strong id="der-armor">5</strong></div>
         <div class="derived-row"><span>Drgania kopii (FPP):</span><strong id="der-wobble">19 px</strong></div>
         <div class="derived-row"><span>Wizura hełmu:</span><strong id="der-vis">96%</strong></div>
       </div>
 
-      <button class="btn-medieval" style="width:100%;" onclick="resetSave()">Nowy sezon</button>
+      <div class="season-record-mini">
+        Bilans sezonu: <strong id="season-wl">0W - 0P</strong>
+      </div>
+
+      <button class="btn-medieval" style="width:100%;" onclick="KTGame.confirmNewSeason()">↻ Nowy sezon</button>
     </aside>
 
     <section class="page-panel">
@@ -511,20 +137,27 @@
             <div class="meter-bg"><div class="meter-fill-fatigue" id="meter-fatigue"></div></div>
           </div>
           <div class="meter-box">
-            <div class="meter-top"><span>Dystans do zderzenia</span><span id="dist-pct">0%</span></div>
+            <div class="meter-top"><span>Dystans najazdu</span><span id="dist-pct">0%</span></div>
             <div class="meter-bg"><div class="meter-fill-dist" id="meter-dist"></div></div>
           </div>
         </div>
 
-        <canvas id="joust-canvas" width="720" height="430"></canvas>
+        <div class="canvas-stage">
+          <canvas id="joust-canvas" width="720" height="430"></canvas>
+          <div id="pause-overlay" class="canvas-overlay hidden">
+            <h2>⏸ PAUZA W SZRANKACH</h2>
+            <p>Gra wstrzymana — możesz zapisać postęp w Andrew Hub lub wrócić do pojedynku.</p>
+            <button class="btn-medieval btn-gold" onclick="KTGame.togglePause()">▶ Wznów szarżę</button>
+          </div>
+        </div>
 
         <div class="joust-controls">
           <span class="joust-hint" id="joust-hint-text">
-            Kliknij „Rozpocznij pojedynek” (20 zł). Najpierw rozpędź konia (SPACJA / LPM), potem w widoku FPP wyceluj i kliknij/Spacja!
+            Kliknij „Rozpocznij pojedynek” (20 zł). Najpierw rozpędź konia (SPACJA / LPM), potem w widoku FPP wyceluj i uderz!
           </span>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn-medieval btn-gold" id="btn-start-joust" onclick="beginJoustMatch()">Rozpocznij pojedynek (20 zł)</button>
-            <button class="btn-medieval" id="btn-rest-week" onclick="restCampWeek()">Odpocznij tydzień (+5 Sławy)</button>
+            <button class="btn-medieval btn-gold" id="btn-start-joust" onclick="KTJoust.beginMatch()">Rozpocznij pojedynek (20 zł)</button>
+            <button class="btn-medieval" id="btn-rest-week" onclick="KTGame.restCampWeek()">Odpocznij tydzień (+5 Sławy)</button>
           </div>
         </div>
       </div>
@@ -534,11 +167,11 @@
         <div class="creator-grid">
           <div class="field-group">
             <label for="inp-name">Imię i przydomek</label>
-            <input id="inp-name" type="text" maxlength="32" value="Sir Andrzej z Poznania" />
+            <input id="inp-name" type="text" maxlength="32" />
           </div>
           <div class="field-group">
             <label for="inp-motto">Dewiza rodowa</label>
-            <input id="inp-motto" type="text" maxlength="44" value="Ani kroku w tył przed kopią" />
+            <input id="inp-motto" type="text" maxlength="44" />
           </div>
           <div class="field-group">
             <label for="sel-field">Barwa pola tarczy</label>
@@ -567,7 +200,7 @@
             </select>
           </div>
           <div class="field-group" style="justify-content:flex-end;">
-            <button class="btn-medieval btn-gold" onclick="applyHeraldry()">Zatwierdź herb i imię</button>
+            <button class="btn-medieval btn-gold" onclick="KTGame.applyHeraldry()">Zatwierdź herb i imię</button>
           </div>
         </div>
 
@@ -575,19 +208,19 @@
         <div class="items-grid">
           <div class="item-card">
             <div><div class="item-title">Szarpanie kopii (+1 STR)</div><div class="item-desc">Większy impet uderzenia i mniejsze skutki urazów.</div></div>
-            <button class="btn-medieval btn-gold" onclick="trainAttribute('str', 40)">Ćwicz Siłę</button>
+            <button class="btn-medieval btn-gold" data-train="str" onclick="KTGame.trainAttribute('str', 40)">Ćwicz Siłę (40 zł)</button>
           </div>
           <div class="item-card">
             <div><div class="item-title">Trafienia w tarczę (+1 AGI)</div><div class="item-desc">Stabilniejsze prowadzenie kopii na końcówce szarży.</div></div>
-            <button class="btn-medieval btn-gold" onclick="trainAttribute('agi', 40)">Ćwicz Zręczność</button>
+            <button class="btn-medieval btn-gold" data-train="agi" onclick="KTGame.trainAttribute('agi', 40)">Ćwicz Zręczność (40 zł)</button>
           </div>
           <div class="item-card">
             <div><div class="item-title">Galop w szrankach (+1 RID)</div><div class="item-desc">Lepsza kontrola tempa konia i mniejsze drgania w siodle.</div></div>
-            <button class="btn-medieval btn-gold" onclick="trainAttribute('rid', 40)">Ćwicz Jeździectwo</button>
+            <button class="btn-medieval btn-gold" data-train="rid" onclick="KTGame.trainAttribute('rid', 40)">Ćwicz Jeździectwo (40 zł)</button>
           </div>
           <div class="item-card">
             <div><div class="item-title">Bieg w pancerzu (+1 END)</div><div class="item-desc">Większa odporność na zmęczenie i ciężkie upadki.</div></div>
-            <button class="btn-medieval btn-gold" onclick="trainAttribute('end', 40)">Ćwicz Wytrzymałość</button>
+            <button class="btn-medieval btn-gold" data-train="end" onclick="KTGame.trainAttribute('end', 40)">Ćwicz Wytrzymałość (40 zł)</button>
           </div>
         </div>
       </div>
@@ -608,9 +241,9 @@
           <div class="item-card">
             <div>
               <div class="item-title">Wiązanie żeber i żywokost</div>
-              <div class="item-desc">Skraca czas trwania urazu o 2 tygodnie.</div>
+              <div class="item-desc">Skraca czas trwania urazu o 2 tygodnie bez utraty tury.</div>
             </div>
-            <button class="btn-medieval btn-crimson" id="btn-treat-wound" onclick="treatWound()">Opatrz uraz (50 zł)</button>
+            <button class="btn-medieval btn-crimson" id="btn-treat-wound" onclick="KTGame.treatWound()">Opatrz uraz (50 zł)</button>
           </div>
         </div>
       </div>
@@ -619,762 +252,38 @@
     </section>
   </main>
 
-  <script>
-    const STORAGE_KEY = "knight_tournament_step2_v3";
-
-    const CATALOG = {
-      lances: [
-        { id: "lance_ash", name: "Kopia jesionowa", price: 0, weight: 4, bonusImpetus: 4, desc: "Prosta kopia turniejowa na start." },
-        { id: "lance_tourney", name: "Kopia turniejowa okuta", price: 110, weight: 5, bonusImpetus: 12, desc: "Pewniejsze uderzenie i większa trwałość grotu." },
-        { id: "lance_royal", name: "Kopia mistrzowska", price: 210, weight: 6, bonusImpetus: 21, desc: "Wyważona kopia z kutą koroną dla zwycięzców." }
-      ],
-      helms: [
-        { id: "helm_kettle", name: "Szyszak otwarty", price: 0, weight: 3, visibility: 0.96, armor: 2, desc: "Szeroka wizura FPP, słabsza osłona głowy." },
-        { id: "helm_bascinet", name: "Przyłbica z nosalem", price: 95, weight: 4, visibility: 0.84, armor: 5, desc: "Dobry kompromis między polem widzenia a ochroną." },
-        { id: "helm_great", name: "Garnczkowy hełm turniejowy", price: 175, weight: 6, visibility: 0.70, armor: 9, desc: "Pancerna osłona głowy, węższa szczelina wizjera." }
-      ],
-      armors: [
-        { id: "armor_gambeson", name: "Przeszywanica", price: 0, weight: 7, armor: 3, desc: "Lekkie okrycie pod zbroję." },
-        { id: "armor_mail", name: "Kolczuga rycerska", price: 130, weight: 13, armor: 7, desc: "Gęsta plecionka chroniąca korpus przed impetem." },
-        { id: "armor_plate", name: "Zbroja płytowa", price: 240, weight: 21, armor: 13, desc: "Pełna stal na korpusie; zwiększa wagę w siodle." }
-      ],
-      horses: [
-        { id: "horse_rouncey", name: "Stępak roboczy", price: 0, weight: 0, speedBonus: 4, desc: "Spokojny wierzchowiec na pierwsze turnieje." },
-        { id: "horse_courser", name: "Rumak turniejowy", price: 140, weight: 0, speedBonus: 12, desc: "Szybki koń łatwiej nabierający pędu na szrankach." },
-        { id: "horse_destrier", name: "Ciężki destrier", price: 250, weight: 0, speedBonus: 21, desc: "Potężny wierzchowiec o wielkim impetu." }
-      ]
-    };
-
-    const RIVALS = [
-      { name: "Giermek Konrad", str: 3, agi: 3, rid: 3, defense: 26, reward: 95, fame: 25 },
-      { name: "Sir Hugo z Doliny", str: 5, agi: 4, rid: 5, defense: 40, reward: 130, fame: 40 },
-      { name: "Czarny Rycerz z Puszczy", str: 7, agi: 6, rid: 6, defense: 55, reward: 175, fame: 60 },
-      { name: "Mistrz Kopii Ulryk", str: 9, agi: 8, rid: 8, defense: 72, reward: 230, fame: 90 }
-    ];
-
-    function defaultState() {
-      return {
-        week: 1,
-        maxWeeks: 16,
-        gold: 220,
-        fame: 15,
-        honor: 100,
-        knightName: "Sir Andrzej z Poznania",
-        motto: "Ani kroku w tył przed kopią",
-        heraldry: { field: "#882323", charge: "rose", chargeColor: "#e6be5a" },
-        stats: { str: 4, agi: 4, rid: 4, end: 4 },
-        owned: ["lance_ash", "helm_kettle", "armor_gambeson", "horse_rouncey"],
-        equipped: { lance: "lance_ash", helm: "helm_kettle", armor: "armor_gambeson", horse: "horse_rouncey" },
-        durability: { lance_ash: 100, helm_kettle: 100, armor_gambeson: 100, horse_rouncey: 100 },
-        woundWeeks: 0,
-        logs: [{ w: 1, text: "Stanąłeś u wylotu szranków. Wybierz pojedynek lub szykuj sprzęt w obozie." }]
-      };
-    }
-
-    let state = loadState();
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        return { ...defaultState(), ...JSON.parse(raw) };
-      } catch {
-        return defaultState();
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function addLog(text) {
-      state.logs.unshift({ w: state.week, text });
-      if (state.logs.length > 35) state.logs.pop();
-      saveState();
-      renderLogs();
-    }
-
-    function findItem(id) {
-      for (const group of Object.values(CATALOG)) {
-        const found = group.find(i => i.id === id);
-        if (found) return found;
-      }
-      return null;
-    }
-
-    function getCurrentRival() {
-      const idx = Math.min(RIVALS.length - 1, Math.floor((state.week - 1) / 4));
-      return RIVALS[idx];
-    }
-
-    function getDerivedStats() {
-      const lance = findItem(state.equipped.lance);
-      const helm = findItem(state.equipped.helm);
-      const armor = findItem(state.equipped.armor);
-      const horse = findItem(state.equipped.horse);
-
-      const totalWeight = (lance?.weight || 0) + (helm?.weight || 0) + (armor?.weight || 0);
-      const effStr = Math.max(1, state.stats.str - (state.woundWeeks > 0 ? 2 : 0));
-      const impetus = Math.round(effStr * 4 + (horse?.speedBonus || 0) + (lance?.bonusImpetus || 0) - totalWeight * 0.25);
-      const wobble = Math.max(4, Math.min(34, Math.round(32 - (state.stats.rid * 2.0 + state.stats.agi * 1.1) + totalWeight * 0.3)));
-
-      return {
-        totalWeight,
-        impetus,
-        wobble,
-        visibility: helm?.visibility || 0.96,
-        armorTotal: (helm?.armor || 0) + (armor?.armor || 0),
-        effStr
-      };
-    }
-
-    function renderShield() {
-      const { field, charge, chargeColor } = state.heraldry;
-      let chargeSvg = "";
-      if (charge === "rose") {
-        chargeSvg = `<circle cx="31" cy="37" r="10" fill="${chargeColor}" stroke="#231912" stroke-width="1.5"/><circle cx="31" cy="37" r="4" fill="none" stroke="#231912" stroke-width="1.3"/>`;
-      } else if (charge === "star") {
-        chargeSvg = `<polygon points="31,23 34.5,33 45,33 36.5,39 39.8,49 31,43 22.2,49 25.5,39 17,33 27.5,33" fill="${chargeColor}" stroke="#231912" stroke-width="1.2"/>`;
-      } else if (charge === "cross") {
-        chargeSvg = `<rect x="27.8" y="21" width="6.4" height="32" fill="${chargeColor}" stroke="#231912" stroke-width="1.2"/><rect x="19" y="32" width="24" height="6.4" fill="${chargeColor}" stroke="#231912" stroke-width="1.2"/>`;
-      } else {
-        chargeSvg = `<polyline points="18,45 31,25 44,45" fill="none" stroke="${chargeColor}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-      }
-      document.getElementById("heraldry-preview").innerHTML = `
-        <svg viewBox="0 0 62 74" width="62" height="74">
-          <path d="M7 5 H55 V35 C55 54 31 69 31 69 C31 69 7 54 7 35 Z" fill="${field}" stroke="#2b1e16" stroke-width="3"/>
-          ${chargeSvg}
-        </svg>
-      `;
-    }
-
-    function renderShopCards(containerId, list, slotKey) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = "";
-      list.forEach(item => {
-        const isOwned = state.owned.includes(item.id);
-        const resolvedSlot = slotKey || resolveSlotKey(item.id);
-        const isEquipped = state.equipped[resolvedSlot] === item.id;
-        const dur = state.durability[item.id] ?? 100;
-        const repairCost = Math.max(10, Math.round((100 - dur) * 0.6));
-
-        const card = document.createElement("div");
-        card.className = `item-card ${isEquipped ? "equipped" : ""}`;
-        card.innerHTML = `
-          <div>
-            <div class="item-top">
-              <div>
-                <div class="item-slot">${isEquipped ? "★ Założone" : (isOwned ? "W sakwie" : "Dostępne")}</div>
-                <div class="item-title">${item.name}</div>
-              </div>
-              <div style="font-family:'Cinzel',serif; font-weight:700;">${item.price > 0 ? item.price + " zł" : "Bazowy"}</div>
-            </div>
-            <p class="item-desc" style="margin-top:5px;">${item.desc}</p>
-            <div class="item-specs" style="margin-top:7px;">
-              Waga: <strong>${item.weight} kg</strong>
-              ${item.bonusImpetus ? ` • Impet: <strong>+${item.bonusImpetus}</strong>` : ""}
-              ${item.speedBonus ? ` • Prędkość: <strong>+${item.speedBonus}</strong>` : ""}
-              ${item.armor ? ` • Pancerz: <strong>+${item.armor}</strong>` : ""}
-              ${item.visibility ? ` • Wizura: <strong>${Math.round(item.visibility * 100)}%</strong>` : ""}
-              ${isOwned ? `
-                <div style="margin-top:4px;">Wytrzymałość: <strong>${dur}%</strong></div>
-                <div class="durability-bar"><div class="durability-fill" style="width:${dur}%"></div></div>
-              ` : ""}
-            </div>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            ${!isOwned
-              ? `<button class="btn-medieval btn-gold" style="flex:1;" ${state.gold < item.price ? "disabled" : ""} onclick="buyEquipment('${item.id}')">Kup (${item.price} zł)</button>`
-              : `<button class="btn-medieval" style="flex:1;" ${isEquipped ? "disabled" : ""} onclick="equipItem('${item.id}')">${isEquipped ? "W użyciu" : "Wyposaż"}</button>`
-            }
-            ${isOwned && dur < 100
-              ? `<button class="btn-medieval" ${state.gold < repairCost ? "disabled" : ""} onclick="repairItem('${item.id}', ${repairCost})">Napraw (${repairCost} zł)</button>`
-              : ""
-            }
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    function renderLogs() {
-      const box = document.getElementById("chronicle-log");
-      box.innerHTML = state.logs
-        .map(l => `<div class="log-entry"><span class="log-time">[Tydz. ${l.w}]</span>${l.text}</div>`)
-        .join("");
-    }
-
-    function renderAll() {
-      const d = getDerivedStats();
-      const rival = getCurrentRival();
-
-      document.getElementById("hdr-week").textContent = `${state.week} / ${state.maxWeeks}`;
-      document.getElementById("hdr-gold").textContent = state.gold;
-      document.getElementById("hdr-fame").textContent = state.fame;
-      document.getElementById("hdr-honor").textContent = state.honor;
-
-      document.getElementById("knight-name-display").textContent = state.knightName;
-      document.getElementById("knight-motto-display").textContent = `„${state.motto}”`;
-      document.getElementById("rank-badge").textContent =
-        state.fame >= 150 ? "Mistrz Turniejów" : state.fame >= 60 ? "Pasowany Rycerz" : "Błędny Kopijnik";
-
-      ["str", "agi", "rid", "end"].forEach(k => {
-        const val = k === "str" ? d.effStr : state.stats[k];
-        document.getElementById("stat-" + k).textContent =
-          (k === "str" && state.woundWeeks > 0) ? `${val} (z ${state.stats.str})` : val;
-        document.getElementById("bar-" + k).style.width = `${Math.min(100, val * 10)}%`;
-      });
-
-      const woundBox = document.getElementById("wound-box");
-      if (state.woundWeeks > 0) {
-        woundBox.style.display = "block";
-        woundBox.textContent = `Uraz: Stłuczone żebra (-2 STR) — jeszcze ${state.woundWeeks} tyg.`;
-      } else {
-        woundBox.style.display = "none";
-      }
-
-      document.getElementById("der-weight").textContent = `${d.totalWeight} kg`;
-      document.getElementById("der-impetus").textContent = d.impetus;
-      document.getElementById("der-wobble").textContent = `${d.wobble} px`;
-      document.getElementById("der-vis").textContent = `${Math.round(d.visibility * 100)}%`;
-
-      document.getElementById("joust-rival-name").textContent = `${rival.name} (${rival.reward} zł)`;
-      document.getElementById("btn-start-joust").disabled = joust.phase !== "idle" || state.gold < 20;
-      document.getElementById("btn-rest-week").disabled = joust.phase !== "idle";
-      document.getElementById("btn-treat-wound").disabled = state.woundWeeks <= 0 || state.gold < 50;
-
-      renderShield();
-      renderShopCards("smithy-grid", [...CATALOG.lances, ...CATALOG.helms, ...CATALOG.armors], null);
-      renderShopCards("stables-grid", CATALOG.horses, "horse");
-      renderLogs();
-      saveState();
-    }
-
-    function applyHeraldry() {
-      const nameVal = document.getElementById("inp-name").value.trim();
-      const mottoVal = document.getElementById("inp-motto").value.trim();
-      if (nameVal) state.knightName = nameVal;
-      if (mottoVal) state.motto = mottoVal;
-      state.heraldry.field = document.getElementById("sel-field").value;
-      state.heraldry.charge = document.getElementById("sel-charge").value;
-      state.heraldry.chargeColor = document.getElementById("sel-charge-color").value;
-      addLog(`Zaktualizowano herb oraz dewizę rycerza (${state.knightName}).`);
-      renderAll();
-    }
-
-    function trainAttribute(statKey, cost) {
-      if (state.gold < cost) return;
-      state.gold -= cost;
-      state.stats[statKey] += 1;
-      addLog(`Trening: ${statKey.toUpperCase()} wzrosło do ${state.stats[statKey]}.`);
-      renderAll();
-    }
-
-    function resolveSlotKey(itemId) {
-      if (CATALOG.lances.some(i => i.id === itemId)) return "lance";
-      if (CATALOG.helms.some(i => i.id === itemId)) return "helm";
-      if (CATALOG.armors.some(i => i.id === itemId)) return "armor";
-      return "horse";
-    }
-
-    function buyEquipment(itemId) {
-      const item = findItem(itemId);
-      if (!item || state.gold < item.price || state.owned.includes(item.id)) return;
-      state.gold -= item.price;
-      state.owned.push(item.id);
-      state.durability[item.id] = 100;
-      state.equipped[resolveSlotKey(item.id)] = item.id;
-      addLog(`Zakupiono i założono: ${item.name}.`);
-      renderAll();
-    }
-
-    function equipItem(itemId) {
-      if (!state.owned.includes(itemId)) return;
-      const item = findItem(itemId);
-      state.equipped[resolveSlotKey(itemId)] = itemId;
-      addLog(`Założono: ${item.name}.`);
-      renderAll();
-    }
-
-    function repairItem(itemId, cost) {
-      if (state.gold < cost) return;
-      const item = findItem(itemId);
-      state.gold -= cost;
-      state.durability[itemId] = 100;
-      addLog(`Naprawiono: ${item.name}.`);
-      renderAll();
-    }
-
-    function treatWound() {
-      if (state.woundWeeks <= 0 || state.gold < 50) return;
-      state.gold -= 50;
-      state.woundWeeks = Math.max(0, state.woundWeeks - 2);
-      addLog("Cyrulik opatrzył uraz (-2 tyg.).");
-      renderAll();
-    }
-
-    function restCampWeek() {
-      if (joust.phase !== "idle") return;
-      if (state.week < state.maxWeeks) state.week += 1;
-      state.fame += 5;
-      if (state.woundWeeks > 0) state.woundWeeks -= 1;
-      addLog("Tydzień postoju w obozie (+5 Sławy).");
-      renderAll();
-    }
-
-    function resetSave() {
-      joust.phase = "idle";
-      state = defaultState();
-      saveState();
-      renderAll();
-      addLog("Rozpoczęto nowy sezon turniejowy.");
-    }
-
-    // --- SILNIK 3-FAZOWEGO KRUSZENIA KOPII (FPP) ---
-    const canvas = document.getElementById("joust-canvas");
-    const ctx = canvas.getContext("2d");
-
-    const joust = {
-      phase: "idle",
-      pass: 0,
-      maxPasses: 3,
-      speedPct: 0,
-      fatiguePct: 0,
-      phaseTimer: 0,
-      fppProgress: 0,
-      aimX: 360,
-      aimY: 225,
-      struck: false,
-      outcomeText: "",
-      particles: [],
-      shake: 0,
-      lastSpurTime: 0,
-      playerPts: 0,
-      rivalPts: 0
-    };
-
-    function spurHorse() {
-      if (joust.phase !== "gallop") return;
-      const now = performance.now();
-      const dt = now - joust.lastSpurTime;
-      joust.lastSpurTime = now;
-
-      const ridBonus = 1 + state.stats.rid * 0.05;
-      const gain = (9.5 + Math.random() * 3.5) * ridBonus;
-      joust.speedPct = Math.min(100, joust.speedPct + gain);
-
-      // Łagodniejszy przyrost zmęczenia, żeby koń nie męczył się zbyt gwałtownie
-      const fatigueGain = dt < 200 ? 6.5 : 2.5;
-      joust.fatiguePct = Math.min(100, joust.fatiguePct + fatigueGain);
-    }
-
-    function beginJoustMatch() {
-      if (joust.phase !== "idle" || state.gold < 20) return;
-      state.gold -= 20;
-      joust.pass = 1;
-      joust.playerPts = 0;
-      joust.rivalPts = 0;
-      addLog(`Wpłacono wpisowe 20 zł. Ruszasz do pojedynku z: ${getCurrentRival().name}.`);
-      startGallopPhase();
-      renderAll();
-    }
-
-    function startGallopPhase() {
-      joust.phase = "gallop";
-      joust.speedPct = 22;
-      joust.fatiguePct = 5;
-      joust.phaseTimer = 260;
-      joust.fppProgress = 0;
-      joust.struck = false;
-      document.getElementById("joust-pass-label").textContent = `${joust.pass} / ${joust.maxPasses}`;
-      document.getElementById("joust-score-label").textContent = `Ty ${joust.playerPts} : ${joust.rivalPts} Rywal`;
-      document.getElementById("joust-phase-label").textContent = "1. Rozpędzanie konia";
-      document.getElementById("joust-hint-text").textContent = "Kliknij LPM lub naciśnij SPACJĘ, aby rozpędzić konia przed opuszczeniem kopii!";
-    }
-
-    function startFppAimPhase() {
-      joust.phase = "fpp_aim";
-      joust.fppProgress = 0;
-      joust.struck = false;
-      document.getElementById("joust-phase-label").textContent = "2. Celowanie FPP";
-      document.getElementById("joust-hint-text").textContent = "Wyceluj myszą w Hełm, Tarczę lub Korpus i kliknij / naciśnij SPACJĘ w odpowiednim momencie!";
-    }
-
-    function spawnParticles(x, y, count, color) {
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 2 + Math.random() * 6;
-        joust.particles.push({
-          x, y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 2,
-          life: 36 + Math.random() * 18,
-          color,
-          size: 3 + Math.random() * 4
-        });
-      }
-    }
-
-    function getTargetBounds() {
-      const scale = 0.35 + joust.fppProgress * 1.05;
-      const cx = 360;
-      const cy = 230;
-      return {
-        cx,
-        cy,
-        scale,
-        helmYMin: cy - 68 * scale,
-        helmYMax: cy - 32 * scale,
-        shieldYMin: cy - 32 * scale,
-        shieldYMax: cy + 32 * scale,
-        horseYMin: cy + 32 * scale,
-        horseYMax: cy + 95 * scale,
-        halfW: 52 * scale
-      };
-    }
-
-    function resolveStrike() {
-      if (joust.phase !== "fpp_aim" || joust.struck) return;
-      joust.struck = true;
-
-      const d = getDerivedStats();
-      const rival = getCurrentRival();
-      const wobble = d.wobble + joust.fatiguePct * 0.09;
-      const aimX = joust.aimX + Math.sin(performance.now() * 0.022) * wobble * 0.6;
-      const aimY = joust.aimY + Math.cos(performance.now() * 0.028) * wobble * 0.85;
-
-      const b = getTargetBounds();
-      let zone = "miss";
-      if (Math.abs(aimX - b.cx) <= b.halfW + 18) {
-        if (aimY >= b.helmYMin && aimY < b.helmYMax) zone = "helm";
-        else if (aimY >= b.shieldYMin && aimY <= b.shieldYMax) zone = "shield";
-        else if (aimY > b.horseYMin && aimY <= b.horseYMax) zone = "horse";
-      }
-
-      const lanceId = state.equipped.lance;
-      const armorId = state.equipped.armor;
-      state.durability[lanceId] = Math.max(10, (state.durability[lanceId] ?? 100) - 8);
-      state.durability[armorId] = Math.max(15, (state.durability[armorId] ?? 100) - 5);
-
-      const speedFactor = 0.75 + (joust.speedPct / 100) * 0.55;
-      const distQuality = (joust.fppProgress >= 0.45 && joust.fppProgress <= 1.0) ? 1.15 : 0.85;
-      const playerPower = d.impetus * speedFactor * distQuality;
-
-      const rivalAttackPower = rival.str * 5.5 + Math.random() * 20;
-      const playerDefense = d.armorTotal * 2.2 + state.stats.rid * 4;
-
-      if (zone === "horse") {
-        state.honor = Math.max(0, state.honor - 12);
-        joust.outcomeText = "FAUL! Kopia uderzyła wierzchowca rywala — utrata honoru (-12) i brak punktów.";
-        addLog("Sędziowie napominają za trafienie w konia rywala (-12 Honoru).");
-      } else if (zone === "miss") {
-        joust.outcomeText = `PUDŁO! Grot minął cel (dystans ${Math.round(joust.fppProgress * 100)}%) — brak trafienia.`;
-        addLog("Kopia minęła cel podczas najazdu.");
-      } else if (zone === "helm" && playerPower >= rival.defense * 1.1) {
-        joust.playerPts += 3;
-        state.fame += 6;
-        joust.outcomeText = `POTĘŻNY CIOS W HEŁM! ${rival.name} traci równowagę (+3 pkt, +6 Sławy).`;
-        spawnParticles(aimX, aimY, 28, "#dfb04a");
-        joust.shake = 14;
-        addLog(`Celny cios w hełm rywala (${rival.name}) — +3 pkt i +6 Sławy!`);
-      } else if (zone === "shield" && playerPower >= rival.defense * 0.9) {
-        joust.playerPts += 2;
-        joust.outcomeText = `UDERZENIE W TARCZĘ! Kopia dobrze trafia w tarczę rywala (+2 pkt).`;
-        spawnParticles(aimX, aimY, 22, "#e2d1ae");
-        joust.shake = 9;
-        addLog(`Trafienie w tarczę rywala (+2 pkt).`);
-      } else if (rivalAttackPower > playerDefense + 18 && Math.random() < 0.4) {
-        joust.rivalPts += 2;
-        joust.outcomeText = `CIĘŻKI UPADEK! Rywal trafia Cię z impetem i zrzuca z siodła (+2 pkt rywala).`;
-        joust.shake = 16;
-        if (state.woundWeeks === 0 && Math.random() < (0.55 - state.stats.end * 0.05)) {
-          state.woundWeeks = 2;
-          addLog("Upadek w szrankach kończy się urazem żeber (-2 STR na 2 tyg.).");
-        } else {
-          addLog("Zostajesz zrzucony z siodła przez rywala!");
-        }
-      } else if (rivalAttackPower > playerDefense + 6) {
-        joust.rivalPts += 1;
-        joust.outcomeText = `WIZURA DRŻY OD UDERZENIA! Rywal punktuje (+1 pkt rywala), lecz utrzymujesz siodło.`;
-        joust.shake = 10;
-        addLog(`Rywal zadaje cios w szarży (+1 pkt rywala).`);
-      } else {
-        joust.playerPts += 1;
-        joust.outcomeText = `ZWARCIE W SZRANKACH! Zyskujesz przewagę punktową (+1 pkt).`;
-        spawnParticles(aimX, aimY, 14, "#dfb04a");
-        addLog(`Zyskujesz przewagę w zwarciu (+1 pkt).`);
-      }
-
-      joust.phase = "outcome";
-      joust.phaseTimer = 210;
-      document.getElementById("joust-score-label").textContent = `Ty ${joust.playerPts} : ${joust.rivalPts} Rywal`;
-      document.getElementById("joust-phase-label").textContent = "3. Rozstrzygnięcie";
-      renderAll();
-    }
-
-    function finishPassOrMatch() {
-      if (joust.pass < joust.maxPasses) {
-        joust.pass += 1;
-        startGallopPhase();
-      } else {
-        const rival = getCurrentRival();
-        if (joust.playerPts >= joust.rivalPts) {
-          state.gold += rival.reward;
-          state.fame += rival.fame;
-          state.honor = Math.min(100, state.honor + 5);
-          addLog(`ZWYCIĘSTWO (${joust.playerPts}:${joust.rivalPts})! Zdobywasz ${rival.reward} zł i +${rival.fame} Sławy.`);
-        } else {
-          state.honor = Math.max(0, state.honor - 8);
-          addLog(`Przegrywasz pojedynek (${joust.playerPts}:${joust.rivalPts}) z: ${rival.name}.`);
-        }
-
-        if (state.week < state.maxWeeks) {
-          state.week += 1;
-          if (state.woundWeeks > 0) state.woundWeeks -= 1;
-        }
-        joust.phase = "idle";
-        joust.fppProgress = 0;
-        document.getElementById("joust-phase-label").textContent = "Pojedynek zakończony";
-        document.getElementById("joust-hint-text").textContent = "Wynik zapisano w obozie. Możesz naprawić sprzęt, odwiedzić cyrulika lub ruszyć na kolejny tydzień.";
-        renderAll();
-      }
-    }
-
-    canvas.addEventListener("mousemove", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      joust.aimX = ((e.clientX - rect.left) / rect.width) * canvas.width;
-      joust.aimY = ((e.clientY - rect.top) / rect.height) * canvas.height;
-    });
-
-    canvas.addEventListener("mousedown", () => {
-      if (joust.phase === "gallop") spurHorse();
-      else if (joust.phase === "fpp_aim") resolveStrike();
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space") {
-        if (joust.phase === "gallop") {
-          e.preventDefault();
-          spurHorse();
-        } else if (joust.phase === "fpp_aim") {
-          e.preventDefault();
-          resolveStrike();
-        }
-      }
-    });
-
-    function drawHelmVisor(visibility) {
-      const marginX = Math.round((1 - visibility) * 230) + 22;
-      const marginY = Math.round((1 - visibility) * 130) + 18;
-
-      ctx.fillStyle = "rgba(18, 12, 8, 0.88)";
-      ctx.fillRect(0, 0, canvas.width, marginY);
-      ctx.fillRect(0, canvas.height - marginY, canvas.width, marginY);
-      ctx.fillRect(0, 0, marginX, canvas.height);
-      ctx.fillRect(canvas.width - marginX, 0, marginX, canvas.height);
-
-      ctx.fillStyle = "#2b1e16";
-      ctx.fillRect(canvas.width / 2 - 4, marginY - 4, 8, canvas.height - marginY * 2 + 8);
-    }
-
-    function drawScene() {
-      ctx.save();
-      if (joust.shake > 0.2) {
-        ctx.translate((Math.random() - 0.5) * joust.shake, (Math.random() - 0.5) * joust.shake);
-        joust.shake *= 0.84;
-      }
-
-      const gradSky = ctx.createLinearGradient(0, 0, 0, 215);
-      gradSky.addColorStop(0, "#3b4d6b");
-      gradSky.addColorStop(1, "#c8b28c");
-      ctx.fillStyle = gradSky;
-      ctx.fillRect(0, 0, canvas.width, 215);
-
-      ctx.fillStyle = "#5c6e3b";
-      ctx.fillRect(0, 215, canvas.width, 215);
-
-      ctx.strokeStyle = "#3d2817";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(0, 250);
-      ctx.lineTo(canvas.width, 250);
-      ctx.stroke();
-
-      if (joust.phase === "idle") {
-        ctx.fillStyle = "rgba(29, 20, 14, 0.75)";
-        ctx.fillRect(80, 130, canvas.width - 160, 155);
-        ctx.strokeStyle = "#dfb04a";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(80, 130, canvas.width - 160, 155);
-
-        ctx.fillStyle = "#efe3c8";
-        ctx.font = "bold 22px Cinzel, serif";
-        ctx.textAlign = "center";
-        ctx.fillText("SZWADRON GOTOWY DO SZARŻY", canvas.width / 2, 185);
-        ctx.font = "italic 17px Crimson Pro, serif";
-        ctx.fillText("Rozpędź wierzchowca, wyceluj zza przyłbicy i zapisz chwałę w kronikach.", canvas.width / 2, 225);
-      } else if (joust.phase === "gallop") {
-        const bob = Math.sin(performance.now() * 0.02) * (4 + joust.speedPct * 0.06);
-        ctx.fillStyle = "#4a2e19";
-        ctx.beginPath();
-        ctx.ellipse(canvas.width / 2, 365 + bob, 130, 80, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        const secsLeft = Math.max(0.1, (joust.phaseTimer / 60)).toFixed(1);
-        ctx.fillStyle = "#efe3c8";
-        ctx.font = "bold 18px Cinzel, serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`ROZPĘDZASZ KONIA (${secsLeft}s do opuszczenia kopii) — SPACJA / LPM!`, canvas.width / 2, 50);
-      } else if (joust.phase === "fpp_aim") {
-        const b = getTargetBounds();
-        const bobY = Math.sin(performance.now() * 0.018) * 5;
-        const cy = b.cy + bobY;
-
-        ctx.save();
-        ctx.translate(b.cx, cy);
-        ctx.scale(b.scale, b.scale);
-
-        ctx.fillStyle = "#4b301c";
-        ctx.fillRect(-48, 35, 96, 75);
-
-        ctx.fillStyle = "#5c6878";
-        ctx.fillRect(-34, -35, 68, 72);
-
-        ctx.fillStyle = "#9aa7b8";
-        ctx.beginPath();
-        ctx.arc(0, -50, 22, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = state.heraldry.field;
-        ctx.beginPath();
-        ctx.arc(-16, 0, 26, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#dfb04a";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        ctx.strokeStyle = "rgba(223, 176, 74, 0.55)";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(-42, -68, 84, 36);
-        ctx.strokeRect(-44, -32, 88, 64);
-
-        ctx.restore();
-
-        const d = getDerivedStats();
-        const wobble = d.wobble + joust.fatiguePct * 0.09;
-        const tipX = joust.aimX + Math.sin(performance.now() * 0.022) * wobble * 0.6;
-        const tipY = joust.aimY + Math.cos(performance.now() * 0.028) * wobble * 0.85;
-
-        ctx.strokeStyle = "#d8a43b";
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.moveTo(80, 405);
-        ctx.lineTo(tipX, tipY);
-        ctx.stroke();
-
-        ctx.strokeStyle = "#dfb04a";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(tipX, tipY, 14, 0, Math.PI * 2);
-        ctx.stroke();
-
-        drawHelmVisor(d.visibility);
-
-        ctx.fillStyle = "#efe3c8";
-        ctx.font = "bold 15px Cinzel, serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`NAJAZD RYWALA: ${Math.round(joust.fppProgress * 100)}% — KLIKNIJ LUB SPACJA ABY UDERZYĆ`, canvas.width / 2, 42);
-      } else if (joust.phase === "outcome") {
-        ctx.fillStyle = "rgba(24, 16, 11, 0.86)";
-        ctx.fillRect(50, 115, canvas.width - 100, 190);
-        ctx.strokeStyle = "#dfb04a";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(50, 115, canvas.width - 100, 190);
-
-        ctx.fillStyle = "#dfb04a";
-        ctx.font = "bold 20px Cinzel, serif";
-        ctx.textAlign = "center";
-        ctx.fillText("ROZSTRZYGNIĘCIE SZARŻY", canvas.width / 2, 155);
-
-        ctx.fillStyle = "#efe3c8";
-        ctx.font = "18px Crimson Pro, serif";
-        ctx.fillText(joust.outcomeText, canvas.width / 2, 200);
-      }
-
-      for (let i = joust.particles.length - 1; i >= 0; i--) {
-        const p = joust.particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.22;
-        p.life -= 1;
-        ctx.fillStyle = p.color;
-        ctx.fillRect(p.x, p.y, p.size, p.size);
-        if (p.life <= 0) joust.particles.splice(i, 1);
-      }
-
-      ctx.restore();
-    }
-
-    function updateMetersUI() {
-      const s = Math.round(joust.speedPct);
-      const f = Math.round(joust.fatiguePct);
-      const dist = Math.round(joust.fppProgress * 100);
-      document.getElementById("speed-pct").textContent = `${s}%`;
-      document.getElementById("fatigue-pct").textContent = `${f}%`;
-      document.getElementById("dist-pct").textContent = `${dist}%`;
-      document.getElementById("meter-speed").style.width = `${s}%`;
-      document.getElementById("meter-fatigue").style.width = `${f}%`;
-      document.getElementById("meter-dist").style.width = `${dist}%`;
-    }
-
-    function loop() {
-      if (joust.phase === "gallop") {
-        joust.speedPct = Math.max(10, joust.speedPct - 0.18);
-        joust.phaseTimer -= 1;
-        updateMetersUI();
-        if (joust.phaseTimer <= 0) {
-          startFppAimPhase();
-        }
-      } else if (joust.phase === "fpp_aim") {
-        // Mnożnik > 1 wydłuża celowanie; łagodny wpływ prędkości konia na czas trwania najazdu
-        const aimDurationMultiplier = 1.5;
-        const basePace = 0.0018 + (joust.speedPct / 100) * 0.00025;
-        const pace = basePace / aimDurationMultiplier;
-
-        joust.fppProgress = Math.min(1, joust.fppProgress + pace);
-        updateMetersUI();
-        if (joust.fppProgress >= 1 && !joust.struck) {
-          resolveStrike();
-        }
-      } else if (joust.phase === "outcome") {
-        joust.phaseTimer -= 1;
-        if (joust.phaseTimer <= 0) {
-          finishPassOrMatch();
-        }
-      }
-
-      drawScene();
-      requestAnimationFrame(loop);
-    }
-
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    document.getElementById("inp-name").value = state.knightName;
-    document.getElementById("inp-motto").value = state.motto;
-    document.getElementById("sel-field").value = state.heraldry.field;
-    document.getElementById("sel-charge").value = state.heraldry.charge;
-    document.getElementById("sel-charge-color").value = state.heraldry.chargeColor;
-
-    renderAll();
-    updateMetersUI();
-    loop();
-  </script>
+  <!-- MODAL ZASAD -->
+  <div class="modal-backdrop" id="rules-modal" onclick="if(event.target===this)KTGame.toggleRules(false)">
+    <div class="manuscript-modal">
+      <h3>📜 Kodeks Szranków i Sezonu</h3>
+      <ul>
+        <li><strong>Sezon Turniejowy (16 tygodni):</strong> Każdy pojedynek lub tydzień odpoczynku przybliża Cię do zamknięcia kroniki sezonu. Pod koniec 16. tygodnia zliczana jest Twoja Sława, Honor, Złoto i zwycięstwa.</li>
+        <li><strong>Faza 1 (Galop):</strong> Uderzaj w <code>SPACJĘ</code> lub <code>LPM</code> w równym rytmie, by rozpędzić wierzchowca. Zbyt szybkie klikanie męczy konia, co zwiększa drgania ręki w fazie celowania!</li>
+        <li><strong>Faza 2 (Celowanie FPP):</strong> Mierz w <strong>Hełm</strong> (3 pkt + Sława, wymaga wysokiego impetu) lub <strong>Tarczę</strong> (2 pkt). Uderzenie w konia rywala to ciężki faul (-12 Honoru)! Najlepszy dystans uderzenia to <strong>45%–98%</strong> najazdu.</li>
+        <li><strong>Stan ekwipunku:</strong> Zaniedbana kopia lub zbroja (poniżej 35% wytrzymałości) traci swoje właściwości bojowe, a pęknięta kopia w chwili uderzenia przekreśla cios! Naprawiaj sprzęt u Mistrza Kaspra.</li>
+      </ul>
+      <div style="text-align:right; margin-top:14px;">
+        <button class="btn-medieval btn-gold" onclick="KTGame.toggleRules(false)">Zrozumiano, ku chwale!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KOŃCA SEZONU (TYDZIEŃ 16/16) -->
+  <div class="modal-backdrop" id="season-modal">
+    <div class="manuscript-modal" style="text-align:center;">
+      <h3 id="season-end-title">🏆 Zamknięcie Kronik Sezonu</h3>
+      <p id="season-end-rank" style="font-weight:700; color:var(--crimson); font-size:1.1rem; margin:6px 0;"></p>
+      <p id="season-end-desc" style="margin-bottom:12px;"></p>
+      <div class="summary-grid" id="season-summary-box"></div>
+      <div style="margin-top:16px; display:flex; justify-content:center; gap:10px;">
+        <button class="btn-medieval btn-gold" onclick="KTGame.startNewSeason()">✍️ Rozpocznij nowy sezon</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/models.js"></script>
+  <script src="./js/joust.js"></script>
+  <script src="./js/game.js"></script>
 </body>
 </html>
